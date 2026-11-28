@@ -209,7 +209,7 @@ ${list.map((c) => `<div><dt>${esc(c.role)}</dt><dd>${esc(c.who)}</dd></div>`).jo
 
 // The page's note, at the top of its margin ("Plan: copying citations" in DEVELOPMENT.md; the publisher, 2026-11-24):
 // who made the page, the day it was held or recorded, its other makers, when its text last changed, and Copy citation
-// and a link to How to cite on the About page (about/#how-to-cite), which opens that section in the peek window
+// and a link to How to cite on the About page (about/#how-to-cite), which opens that section in the peek view
 // (data-peek; assets/peek.js). Written as a colophon, not as data: names in their natural order, dates in words, no labels. On
 // narrow screens it stands above the text. A frozen version gives its version and the day it was frozen or released.
 const personName = (p) => p.literal || [p.given, p.family].filter(Boolean).join(' ');

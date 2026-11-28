@@ -202,7 +202,7 @@ end
 -- The number pill that starts an item's caption line, a link to its item page:
 --   <a class="item-number" href="../../see/boulder-font/" aria-label="Item 37">37</a>
 -- (dashed, "new", for an item not yet numbered). On the item's own page it is not a link. data-peek="facts" opens
--- the facts of the item's page (dl#facts, media-pages.mjs) in the peek window, over the page (assets/peek.js).
+-- the facts of the item's page (#facts, media-pages.mjs) in the peek view, over the page (assets/peek.js).
 function M.pill(item)
   local new = not item.label
   local class = 'item-number' .. (new and ' is-new' or '')

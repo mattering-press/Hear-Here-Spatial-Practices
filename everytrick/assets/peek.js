@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later. Part of everytrickinthebook, https://everytrick.org/. Copyright © 2026 Studio Julien McHardy (SJMcH) and the everytrickinthebook contributors. See NOTICE.md.
-// The peek window ("Plan: the peek window" in DEVELOPMENT.md): a link marked data-peek, to a section of another page
+// The peek view ("Plan: the peek view" in DEVELOPMENT.md): a link marked data-peek, to a section of another page
 // of the book (about/#how-to-cite), shows that section in a window over the page being read, so that the reader
 // checks something without losing their place. Nothing is written twice: the window fetches the page the link leads
 // to and shows the section as it is there.
 //  * The section is the element the link's #id names, or the one data-peek names (data-peek="facts": an item's number
-//    leads to the item's page, and the window shows that page's facts, #facts, not the picture again). If that is a heading, it is the heading and everything after
+//    leads to the item's page, and the window shows that page's facts, #facts, not the picture again), or, with
+//    data-peek="passage", the passage that holds it (the Bibliography's "Cited in": the paragraph that cites a work,
+//    with the citation marked, and "para. 2" in the window's head). If that is a heading, it is the heading and everything after
 //    it, up to the next heading of the same level or a higher one; otherwise the element alone.
 //  * The window is a <dialog>, opened as a modal: Esc, the × and a click beside the window close it, and so does the
 //    browser's Back (the window adds a step to the history, which matters most on a phone, where it fills the screen).
@@ -39,10 +41,19 @@
     return pages[key];
   }
 
-  // the section #id of a fetched page: its elements, in order, or null
-  function sectionOf(doc, id) {
+  // A passage: what holds an element that is part of a text (a citation, data-peek="passage"): its numbered
+  // paragraph, margin note, figure, quotation or list item. The element itself is marked in the window.
+  // (A numbered paragraph or a margin note first, then the nearest of the rest.)
+  var PASSAGES = ['.para, aside.margin', 'figure, blockquote, li, p'];
+  // the section #id of a fetched page: its elements, in order, or null; with a passage, { nodes, mark }
+  function sectionOf(doc, id, passage) {
     var main = doc.querySelector('main'), target = id && doc.getElementById(id);
     if (!main || !target || !main.contains(target)) return null;
+    if (passage) {
+      var holder = target.closest(PASSAGES[0]) || target.closest(PASSAGES[1]);
+      if (!holder || !main.contains(holder) || holder === target) return null;
+      return { nodes: [holder], mark: target, holder: holder };
+    }
     var level = /^H[1-6]$/.test(target.tagName) ? Number(target.tagName.charAt(1)) : 0;
     var nodes = [target];
     if (level) {
@@ -52,7 +63,7 @@
         nodes.push(n);
       }
     }
-    return nodes;
+    return { nodes: nodes };
   }
 
   function dataOf(doc) {
@@ -88,11 +99,18 @@
   });
 
   var textOf = function (el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; };
-  function show(url, doc, nodes) {
+  function show(url, doc, section) {
+    var nodes = section.nodes;
     if (!dialog) make();
     var page = pageOf(url);
     body.textContent = '';
+    // the element to mark, found again in the copy by its place among the passage's elements
+    var at = section.mark ? [].indexOf.call(section.holder.querySelectorAll('*'), section.mark) : -1;
     nodes.forEach(function (n) { body.appendChild(document.importNode(n, true)); });
+    if (at >= 0) {
+      var copied = body.firstElementChild.querySelectorAll('*')[at];
+      if (copied) copied.classList.add('peek__mark');
+    }
     [].forEach.call(body.querySelectorAll('script, style, link'), function (el) { el.remove(); });
     [].forEach.call(body.querySelectorAll('[href], [src], [poster]'), function (el) {
       ['href', 'src', 'poster'].forEach(function (name) {
@@ -107,6 +125,9 @@
       el.removeAttribute('data-popover');
     });
     var name = [textOf(doc.querySelector('.page-section')), textOf(doc.querySelector('.page-title')) || doc.title].filter(Boolean).join(' · ');
+    // a passage's place: its paragraph or margin note
+    var holder = section.holder, where = holder && holder.id && (/^p(\d+)$/.exec(holder.id) || /^n(\d+)$/.exec(holder.id));
+    if (where) name += ' · ' + (where[0].charAt(0) === 'p' ? 'para. ' : 'note ') + where[1];
     var first = body.firstElementChild;
     var heading = first && /^H[1-6]$/.test(first.tagName) ? textOf(first) : '';
     dialog.setAttribute('aria-label', heading || name);
@@ -130,7 +151,8 @@
   [].forEach.call(links, function (link) {
     var url;
     try { url = new URL(link.href, location.href); } catch (e) { return; }
-    var id = link.getAttribute('data-peek') || decodeURIComponent(url.hash.slice(1));
+    var kind = link.getAttribute('data-peek'), passage = kind === 'passage';
+    var id = (!passage && kind) || decodeURIComponent(url.hash.slice(1));
     // a section of another page of this site; on its own page the link is an ordinary one
     if (!id || url.origin !== location.origin || pageOf(url) === pageOf(new URL(location.href))) return;
     var warm = function () { load(url).catch(function () {}); };
@@ -141,9 +163,9 @@
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       load(url).then(function (doc) {
-        var nodes = sectionOf(doc, id);
-        if (!nodes) throw new Error('no section ' + id);
-        show(url, doc, nodes);
+        var section = sectionOf(doc, id, passage);
+        if (!section) throw new Error('no section ' + id);
+        show(url, doc, section);
       }).catch(function () { location.href = url.href; });
     });
   });

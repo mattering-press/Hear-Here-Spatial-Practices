@@ -106,7 +106,7 @@ const rightsHtml = (it, { note = false } = {}) => [it.rights ? `<a href="${esc(i
 // (filters/figures.lua), only where one is written: it is optional, and nothing says when there is none.
 // A reader's facts come first: the number, what the item is and where it appears, its credit, rights and source, and
 // how to cite it. The rest (its addresses, versions, dates, storage and files) is under "More about this item", a
-// toggle, closed (the publisher, 2026-11-28). The peek window shows the same (#facts; assets/peek.js).
+// toggle, closed (the publisher, 2026-11-28). The peek view shows the same (#facts; assets/peek.js).
 export function itemFacts(it, { root, siteUrl }) {
   const rows = [], more = [];
   const row = (term, html) => rows.push(`<div><dt>${term}</dt><dd>${html}</dd></div>`);
