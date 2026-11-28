@@ -1303,6 +1303,10 @@ is playing and the reader's settings.
   stays the item's page, and the window's head ("Item 27 · its title") leads there. The link carries
   `data-peek="facts"`, which names what to show on the page it leads to (`<dl class="item-facts" id="facts">`). In
   the Media Index a number still leads to the item's page, which is where a reader of the index is going.
+- **A reader's facts first** (the publisher, 2026-11-28; everytrickinthebook 1.29.0): the window and the item's page
+  show the number, where the item appears, its credit, rights and source, and "To cite"; its addresses, versions,
+  dates, storage and files are under "More about this item", a toggle with a chevron, closed. About this book says
+  "Click the number to see the item's details".
 - **Considered and left** (2026-11-28): the names in a page's note, to Contributors (that section lists names
   only, so there is nothing to check); the citation popup's "Go to the reference list" (the popup already shows the
   reference, with Copy citation); the version notice, to Citations and versions (wait until the notice is seen in

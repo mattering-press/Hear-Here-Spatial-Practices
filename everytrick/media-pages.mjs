@@ -104,13 +104,17 @@ const rightsHtml = (it, { note = false } = {}) => [it.rights ? `<a href="${esc(i
 // last changed come from the Git history (history.mjs): an item served from elsewhere has no file of ours, so no "Last
 // changed", and without the history neither row is there. A long description is shown above, below the item
 // (filters/figures.lua), only where one is written: it is optional, and nothing says when there is none.
+// A reader's facts come first: the number, what the item is and where it appears, its credit, rights and source, and
+// how to cite it. The rest (its addresses, versions, dates, storage and files) is under "More about this item", a
+// toggle, closed (the publisher, 2026-11-28). The peek window shows the same (#facts; assets/peek.js).
 export function itemFacts(it, { root, siteUrl }) {
-  const rows = [];
+  const rows = [], more = [];
   const row = (term, html) => rows.push(`<div><dt>${term}</dt><dd>${html}</dd></div>`);
+  const moreRow = (term, html) => more.push(`<div><dt>${term}</dt><dd>${html}</dd></div>`);
   row('Number', it.label
     ? `Item ${it.label}. Its short address: <a href="${href(root, it.short)}">/${esc(it.short)}</a>`
     : 'A new item: it gets its number when the next version of the book is frozen');
-  row('Address', `<a href="${href(root, it.url)}">/${esc(it.url)}</a> · ${it.kind}, ${KIND_NAMES[it.kind]}`);
+  moreRow('Address', `<a href="${href(root, it.url)}">/${esc(it.url)}</a> · ${it.kind}, ${KIND_NAMES[it.kind]}`);
   if (!it.block) row('Item', 'This item is on no page of the book.');
   if (it.doc) row('Pages', `${it.doc.pages.length}${it.doc.text ? `, with <a href="#text">their text</a>` : ''}`);
   // the captions of an item captioned differently on different pages (a page that gives it none is not listed)
@@ -120,17 +124,18 @@ export function itemFacts(it, { root, siteUrl }) {
   if (it.rights || it.rightsNote) row('Rights', rightsHtml(it, { note: true }));
   if (it.citeAs) row('Source', esc(it.citeAs));
   row('Appears in', places(it, root, { after: true }));
-  if (it.alsoIn.length) row('Also in', it.alsoIn.map((v) => `${esc(v.label)}: ${v.places.map((a) => `<a href="${href(root, a.link)}">${esc(a.pageTitle)}</a>`).join(', ')}`).join('; '));
-  row('Since', since(it, root, true));
-  if (it.firstPublished) row('First published', esc(longDate(it.firstPublished)));
-  if (it.lastChanged) row('Last changed', esc(longDate(it.lastChanged)));
-  row('Stored', storedInFull(it));
-  row('Served from', esc(it.served.label));
-  if (it.files.length) row('Files', `<ul>${it.files.map((f) => `<li><a href="${f.external ? esc(f.url) : href(root, f.url)}"${f.download ? ' download' : ''}>${esc(f.label)}</a>${f.note ? ` <span class="item-facts__where">${esc(f.note)}</span>` : ''}</li>`).join('')}</ul>`);
-  if (it.formerNames.length) row('Former addresses', it.formerNames.map((n) => `/${esc(it.kind)}/${esc(n)}/`).join(', ') + ', which lead here');
-  if (it.formerSources.length) row('Earlier files', `${it.formerSources.map(esc).join(', ')}: replaced, and still shown in the versions that used them`);
   row('To cite', it.cite ? itemCite(it) : it.label ? `item ${it.label}, ${esc(siteUrl + it.short)}` : `${esc(siteUrl + it.url)} (until it has its number)`);
-  return `<dl class="item-facts" id="facts">\n${rows.join('\n')}\n</dl>`;
+  if (it.alsoIn.length) moreRow('Also in', it.alsoIn.map((v) => `${esc(v.label)}: ${v.places.map((a) => `<a href="${href(root, a.link)}">${esc(a.pageTitle)}</a>`).join(', ')}`).join('; '));
+  moreRow('Since', since(it, root, true));
+  if (it.firstPublished) moreRow('First published', esc(longDate(it.firstPublished)));
+  if (it.lastChanged) moreRow('Last changed', esc(longDate(it.lastChanged)));
+  moreRow('Stored', storedInFull(it));
+  moreRow('Served from', esc(it.served.label));
+  if (it.files.length) moreRow('Files', `<ul>${it.files.map((f) => `<li><a href="${f.external ? esc(f.url) : href(root, f.url)}"${f.download ? ' download' : ''}>${esc(f.label)}</a>${f.note ? ` <span class="item-facts__where">${esc(f.note)}</span>` : ''}</li>`).join('')}</ul>`);
+  if (it.formerNames.length) moreRow('Former addresses', it.formerNames.map((n) => `/${esc(it.kind)}/${esc(n)}/`).join(', ') + ', which lead here');
+  if (it.formerSources.length) moreRow('Earlier files', `${it.formerSources.map(esc).join(', ')}: replaced, and still shown in the versions that used them`);
+  return `<div class="item-about" id="facts">\n<dl class="item-facts">\n${rows.join('\n')}\n</dl>\n`
+    + `<details class="item-more">\n<summary>More about this item</summary>\n<dl class="item-facts">\n${more.join('\n')}\n</dl>\n</details>\n</div>`;
 }
 
 // How to cite an item, against the book ("Plan: copying citations" in DEVELOPMENT.md): one block, its reference in the

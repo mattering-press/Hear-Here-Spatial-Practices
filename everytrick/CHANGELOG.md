@@ -12,6 +12,15 @@ takes on the current design.
 The middle number goes up when something readers see or use changes, the last one for fixes that change nothing a
 reader sees. How to add a version: ‘Versions of the book and of everytrick’ in `DEVELOPMENT.md`.
 
+## 1.29.0
+
+28 November 2026. An item's facts: a reader's first, the rest under a toggle (the publisher, 2026-11-28).
+
+- **An item's facts**, on its page and in the peek window, start with what a reader needs: its number, where it
+  appears, its credit, rights and source, and "To cite" with Copy citation. Its addresses, versions, dates, storage
+  and files are under **More about this item**, a toggle with a chevron, closed until opened.
+- The facts are `<div class="item-about" id="facts">`, with the toggle a `<details class="item-more">` inside it.
+
 ## 1.28.0
 
 28 November 2026. An item's number opens its facts in the peek window (the publisher, 2026-11-28).

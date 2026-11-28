@@ -65,7 +65,7 @@ To cite a quote, select words on any page of the book and a **Copy quote** butto
 
 Every picture, recording, video and document in the book is a numbered item. The number can be found at the start of its caption.
 
-- **Click the number** to open the item's page, where you find the item's citation, with a **Copy citation** button.
+- **Click the number** to see the item's details.
 - **Alternatively, for images**, you can open the zoom viewer, where you'll find a **Cite** button that copies the citation of the picture or document you are viewing.
 
 An item is cited as part of the book, with its own short address, for example (Puwar 2026: item 37) and hearhere.matteringpress.org/37/. Where the item's source has asked to be credited in a particular way, the citation includes that too.

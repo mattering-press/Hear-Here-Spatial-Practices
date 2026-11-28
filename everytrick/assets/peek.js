@@ -4,7 +4,7 @@
 // checks something without losing their place. Nothing is written twice: the window fetches the page the link leads
 // to and shows the section as it is there.
 //  * The section is the element the link's #id names, or the one data-peek names (data-peek="facts": an item's number
-//    leads to the item's page, and the window shows that page's facts, dl#facts, not the picture again). If that is a heading, it is the heading and everything after
+//    leads to the item's page, and the window shows that page's facts, #facts, not the picture again). If that is a heading, it is the heading and everything after
 //    it, up to the next heading of the same level or a higher one; otherwise the element alone.
 //  * The window is a <dialog>, opened as a modal: Esc, the × and a click beside the window close it, and so does the
 //    browser's Back (the window adds a step to the history, which matters most on a phone, where it fills the screen).

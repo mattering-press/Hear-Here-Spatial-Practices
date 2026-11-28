@@ -547,7 +547,18 @@ a.citation:target { border-radius: 2px; background: var(--colour-highlight); box
 @media print { .reference__copy { display: none; } }
 
 /* an item's page (/see/<name>/, /listen/, /watch/, /read/): the item, then what there is to know about it */
-.item-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.5rem 1.25rem; margin: calc(var(--space) * 1.5) 0 0; padding-top: var(--space); border-top: 1px solid var(--colour-rule); font-size: 0.9375rem; line-height: 1.5; }
+.item-about { margin: calc(var(--space) * 1.5) 0 0; padding-top: var(--space); border-top: 1px solid var(--colour-rule); font-size: 0.9375rem; line-height: 1.5; }
+.item-facts { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 0.5rem 1.25rem; margin: 0; }
+/* the rest of the facts, under a toggle with a chevron */
+.item-more { margin-top: 1.25rem; }
+.item-more > summary { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--colour-muted); cursor: pointer; list-style: none; }
+.item-more > summary::-webkit-details-marker { display: none; }
+.item-more > summary::before { content: ""; width: 0.45rem; height: 0.45rem; margin: 0 0.1rem; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(-45deg); transition: transform 0.15s; }
+.item-more[open] > summary::before { transform: translateY(-0.15rem) rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .item-more > summary::before { transition: none; } }
+@media (hover: hover) { .item-more > summary:hover { color: var(--colour-text); } }
+.item-more > summary:focus-visible { outline: 2px solid var(--colour-accent); outline-offset: 2px; border-radius: 2px; }
+.item-more > .item-facts { margin-top: 0.85rem; }
 .item-facts > div { display: contents; }
 .item-facts dt { color: var(--colour-muted); }
 .item-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
@@ -837,7 +848,7 @@ main .how-to-cite h2 { margin-top: 0; font-size: 1.1rem; color: var(--colour-tex
 .peek__body > :first-child { margin-top: 0; }
 .peek__body > :last-child { margin-bottom: 0; }
 .peek__body [hidden] { display: none; }
-.peek__body > .item-facts { margin-top: 0; padding-top: 0; border-top: 0; }
+.peek__body > .item-about { margin-top: 0; padding-top: 0; border-top: 0; }
 @media (max-width: 40rem) {
   .peek { width: 100vw; height: 100%; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
   .peek__head { padding: 0.6rem var(--gap); padding-top: calc(0.6rem + env(safe-area-inset-top)); }
