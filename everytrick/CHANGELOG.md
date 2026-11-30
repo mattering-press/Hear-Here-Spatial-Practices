@@ -12,6 +12,14 @@ takes on the current design.
 The middle number goes up when something readers see or use changes, the last one for fixes that change nothing a
 reader sees. How to add a version: ‘Versions of the book and of everytrick’ in `DEVELOPMENT.md`.
 
+## 1.30.0
+
+28 November 2026. The first Collage beta is available on branch previews.
+
+- The view switch opens Collage, a grid of links to the book's pages and items. It works without JavaScript.
+- media.json includes each item's thumbnail and its dimensions when the build has one (contract 0.12).
+  Existing paragraph numbers and the book's version stay the same.
+
 ## 1.29.0
 
 28 November 2026. An item's facts: a reader's first, the rest under a toggle (the publisher, 2026-11-28).

@@ -46,8 +46,7 @@ Use a branch name without `/` (for example `walk-page`, not `jules/walk-page`).
 Preview addresses are made from branch names, so keep them short and flat. If a tool creates a branch with a slash, push it
 under a flat name instead: `git push -u origin HEAD:<flat-name>`.
 
-Longer-running work, such as the collage index on `collage-index`, lives on its
-own branch and usually in its own worktree. Bring in changes from `main` with a
+Longer-running work can live on its own branch and in its own worktree. Bring in changes from `main` with a
 merge (not a rebase, because the branch is already pushed):
 
 ```sh
@@ -168,8 +167,7 @@ The frame of every page:
   changes. On phones
   the title and the tools get smaller; at 320 px the title ends in an ellipsis. The views switch is a round-ended pill
   of icons, each a plain link with its name for screen readers and in a tooltip: Page (a sheet) and Markdown (the
-  Markdown mark), and later Collage, the third segment it is made for (its icon waits in a comment in
-  `everytrick/template.html`). Below the bar, the page's title, over the picture of its own `.ve-header` line,
+  Markdown mark), and on previews Collage (see "Plan: Collage beta"). Below the bar, the page's title, over the picture of its own `.ve-header` line,
   cropped to a band of the same height on every page. A page reached through a card names its section above its title
   (Podcasts, Events), and that section is marked in the menu; a page of the back matter names "About this book", which
   leads to the overview. To give a page its own header picture, change the
@@ -679,6 +677,18 @@ the first contributor's book, so that what becomes a setting follows from a real
 
 Also to do when this is merged: the README of `github.com/everytrick/everytrickinthebook` and everytrick.org
 still name the Mozilla licence and ask people to get in touch before sending changes.
+
+## Plan: Collage beta
+
+Agreed with the publisher on 2026-11-28. Merge in small pull requests behind the preview switch; the work does
+not freeze or renumber the book. On previews, `/collage/` is a build-generated grid of the working copy's pages and
+the site's media items. Its links and images work without JavaScript, and the header's view switch leads to it.
+Both the page and the link are absent from the production build.
+
+`everytrick/views/collage.mjs` renders the publication and media contract data. Items' thumbnail URLs and dimensions
+were added in contract 0.12. Keep future views, such as Tapestry, as separate consumers of that data. The next
+steps are a seeded arrangement that can be shared by URL, filters by section and kind of material, then curation
+of tiles and excerpts. The publisher decides when the Collage is ready to go public.
 
 ## Plan: stable links, versions and print companions
 
