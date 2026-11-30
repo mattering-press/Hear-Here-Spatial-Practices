@@ -12,6 +12,26 @@ takes on the current design.
 The middle number goes up when something readers see or use changes, the last one for fixes that change nothing a
 reader sees. How to add a version: ‘Versions of the book and of everytrick’ in `DEVELOPMENT.md`.
 
+## 1.32.0
+
+30 November 2026. The Collage, on previews: its arrangement and its filters (the publisher, 2026-11-28).
+
+- **The house arrangement.** The Collage's tiles are no longer in reading order: they are mixed by a seed set in the
+  build (`COLLAGE` in `build.mjs`), the same for every reader and also without JavaScript.
+- **Rearrange** mixes them again and puts the new seed in the address (`?seed=k3x9q2`), so an arrangement can be
+  shared. Back and Forward step through the arrangements, reloading keeps the one in the address, and "House
+  arrangement" goes back to the first. A new tile slots in without moving the others.
+- **Filters** by section (Podcasts, Events, Experimental index; Conversations once it has its conversations) and by
+  material (pages, images, audio, video, documents). Every filter and every pair of them that has tiles is a page of
+  its own, such as `collage/podcasts/audio/`, so a filtered view works without JavaScript and when shared. A pair with
+  no tiles is shown but is not a link. With JavaScript the filters keep the arrangement.
+- **The way back.** The Collage switch on every page of a preview leads back to the view of the Collage the reader
+  last had, with its filters and arrangement.
+- **Pages have pictures** in the Collage: the picture of the card that leads to them, or else their header picture.
+  A recording without a caption is named after its page ("Hear Here Podcast: Holly Cooper").
+- publication.json gives each page its section and its picture (contract 0.13). Existing paragraph numbers and the
+  book's version stay the same.
+
 ## 1.31.0
 
 30 November 2026. The peek view: the Bibliography's passages (the publisher, 2026-11-28).

@@ -1,4 +1,4 @@
-# Page data, contract 0.12
+# Page data, contract 0.13
 
 The build writes JSON beside the HTML so that other frontends (the collage index, a Tapestry export) can
 read the book without parsing HTML: `publication.json` at the root of each edition, a `page.json` beside every
@@ -52,6 +52,9 @@ matter and credits"): `date` and `credit_list` in page.json, and a Credits secti
 `about.md`, with no paragraph numbers) and Bibliography and items (see "Back matter"): `backmatter.sections` in
 publication.json lists those two; its paragraph rule is 0.6's, unchanged. 0.12 (everytrickinthebook 1.30.0) adds the
 thumbnail URL and dimensions to each item in media.json, for views such as Collage. The paragraph rule is unchanged.
+0.13 (everytrickinthebook 1.32.0) adds to each page of publication.json's `readingOrder` its section and its picture,
+so that views such as Collage can group pages and items by section and show every page with a picture. Its paragraph
+rule is 0.6's, unchanged.
 
 ## Editions
 
@@ -75,7 +78,7 @@ depends only on the page's content, as its Markdown view (`index.md`) has it, ne
 stylesheet. Every version is rebuilt with the current toolkit, so a frozen version is numbered by the rule of the
 contract it was frozen under (`contract` in its entry in `versions.json`), and a rule never changes within a contract
 version: changing it would renumber the paragraphs of frozen versions and break every citation of them. The rule
-below is contract 0.6's, which 0.7 through 0.12 kept unchanged: contract 0.4's, which 0.5 kept unchanged, with long descriptions added to the blocks that are
+below is contract 0.6's, which 0.7 through 0.13 kept unchanged: contract 0.4's, which 0.5 kept unchanged, with long descriptions added to the blocks that are
 not numbered (no page of 0.4 or 0.5 had one). Contract 0.3, which numbers version 0.1, differs only for lists (see the
 list item below).
 
@@ -198,8 +201,8 @@ address forwards to `about/`. The addresses used before contract 0.8, `reference
 
 | field | value |
 |---|---|
-| `contract` | `"0.12"`, the version of this format |
-| `paragraphRule` | the contract whose paragraph rule numbered this edition: `"0.12"` for the latest text, the `contract` of its entry in `versions.json` for a frozen version (`"0.3"` for version 0.1) |
+| `contract` | `"0.13"`, the version of this format |
+| `paragraphRule` | the contract whose paragraph rule numbered this edition: `"0.13"` for the latest text, the `contract` of its entry in `versions.json` for a frozen version (`"0.3"` for version 0.1) |
 | `title`, `subtitle` | from the header of the home page (`README.md`) |
 | `creators` | list of names |
 | `authors` | the book's authors as its citations name them, CSL names: `{ family, given }` (`PUBLICATION` in `build.mjs`); until contract 0.10, `editors` |
@@ -211,7 +214,7 @@ address forwards to `about/`. The addresses used before contract 0.8, `reference
 | `version` | this edition: `{ id, label, date, status }`. `status` is `latest` for the working text (`id` `"latest"`, `label` `"Working copy, unreleased"` (`"Latest text, unreleased"` until everytrickinthebook 1.23.0), `date` the day of its last commit), or `review` or `release` for a frozen version, with the `id`, `label` and `date` (`YYYY-MM-DD`) of its entry in `versions.json` |
 | `everytrickinthebook` | the version of everytrickinthebook, the toolkit that built the site (`version` in `everytrick/package.json`; `everytrick/CHANGELOG.md` lists what changed in each), e.g. `"1.0.0"`. It is numbered separately from the book's version, `version` |
 | `versions` | every edition, the latest text first, then the frozen versions, newest first: `{ id, label, date, status, url }`, `url` relative to this edition's root (`"./"` for itself) |
-| `readingOrder` | every page once, as `{ id, url, title, part }`: the home page; then each page in the home page's menu, followed by the pages its cards lead to (depth first); then any other page, alphabetically; and last the pages of the back matter, in its order. `part` is `"backmatter"` for those, `"body"` for the others |
+| `readingOrder` | every page once, as `{ id, url, title, part, section, thumb, width, height }`: the home page; then each page in the home page's menu, followed by the pages its cards lead to (depth first); then any other page, alphabetically; and last the pages of the back matter, in its order. `part` is `"backmatter"` for those, `"body"` for the others. `section` is the `id` of the page whose cards lead to it (`"essays/podcasts.md"` for each podcast), the first in reading order, or `null`: for a page no card leads to, and for one only the home page's cards lead to. `thumb`, `width` and `height` are its picture, 800 px wide, its URL relative to this edition's root like `url` (pictures are shared by all editions, so a frozen version's begin with `../`): the picture of the card that leads to it, or else its header picture; all three `null` when it has neither (since contract 0.13) |
 | `backmatter` | the back matter (see "Back matter"): `{ title, url, sections }`: `title` is `"About this book"`, `url` the About page (`"about/"`), `sections` its two pages in order as `{ id, title, url }`: `"about"` (About this book) and `"bibliography-and-items"` (Bibliography and items) |
 
 ## page.json

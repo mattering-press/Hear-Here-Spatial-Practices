@@ -66,11 +66,15 @@ For the publisher (Mattering Press).
 | E15 | The press's thanks in the Colophon ("We would like to thank" is unfinished) and the author's Acknowledgements | `about.md`, `about/acknowledgements.md` | Not shown |
 | E16 | The book's title on the press's catalogue page, "Here Here: Spatial Practices", and its link to the new address | matteringpress.org/books/herehere | As it is |
 | E17 | When to freeze the review version for the second peer review (`v0.9-review2`) | `versions.json` | Not frozen |
+| E18 | Themed routes in the Collage, like the first prototype's Rock, Glass Chapel, Live and Dye Garden and Archive: whether to offer them, which themes, and which pages and items belong to each (with the author; it may be the same answer as E14) | The Collage, on previews ("Plan: Collage beta" in `DEVELOPMENT.md`) | Filters by the book's sections only |
 
 ## Settled
 
 Answered questions, newest first, with the answer and its date.
 
+- **The Collage's arrangement, filters and pages** (28 and 30 November 2026, the publisher): a house arrangement rather
+  than reading order; a page for every filter; the book's sections; Conversations to become a section with several
+  conversations; a page's tile leads to the page, an item's opens in the peek view.
 - **Places for the new films** (27 November 2026, Nirmal Puwar): Bharti Parmar's films on her page, Monica Brown's on
   hers, Duke Keats's on the Acorn page; the Seeds of Vandana Shiva talk is a Global Ecologies event.
 - **Global Ecologies pages** (27 November 2026, the publisher): one page per event; the Events cards in order of date.

@@ -84,6 +84,9 @@ $if(view-collage)$
 $endif$
           </ul>
         </nav>
+$if(view-collage)$
+        <script>/* the Collage (previews only): its switch leads back to the view of it the reader last had, filters and arrangement (assets/collage.js) */try{var c=sessionStorage.getItem('every-trick-collage'),a=document.querySelector('.view-switcher a[title="Collage"]');if(c&&a&&!a.hasAttribute('aria-current')&&new URL(c,location.href).origin===location.origin)a.href=c}catch(e){}</script>
+$endif$
 $if(whole-book)$
         <script>/* the whole book in Markdown: "Page" leads back to the page the reader came from (without JavaScript, to the home page) */try{var from=new URL(document.referrer),home=new URL('../',location.href),page=from.pathname.replace(/markdown\/(index\.html)?$$/,'');if(from.origin===location.origin&&page.indexOf(home.pathname)===0&&page!==location.pathname)document.querySelector('.view-switcher a').href=page}catch(e){}</script>
 $endif$

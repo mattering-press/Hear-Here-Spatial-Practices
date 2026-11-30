@@ -2,7 +2,7 @@
 // Turns one Juncture page (Markdown with .ve-* tags) into Pandoc Markdown, and lists what the page needs:
 // images to resize, files to copy, warnings, and anything it could not handle. No dependencies.
 //
-//   convert(source, file, { exists }) -> { markdown, title, subtitle, header, menu, footer, cards, images, files,
+//   convert(source, file, { exists }) -> { markdown, title, subtitle, header, menu, footer, cards, cardImages, images, files,
 //                              credits, date, creditList, handled, warnings, unhandled, exceptions }
 //   exists(path) says whether a repository file is there (default: in the working tree; for a frozen version, in its tag)
 //   node convert.mjs essays/walk.md      prints the converted Markdown (paths are relative to the repository)
@@ -146,7 +146,7 @@ function readCredits(lines, file, fail) {
 
 export function convert(source, file, { exists = inWorkingTree } = {}) {
   const lines = source.split(/\r?\n/);
-  const page = { title: null, subtitle: null, header: {}, menu: [], footer: [], cards: [], images: [], files: [], credits: null, date: null, duration: null, creditList: [] };
+  const page = { title: null, subtitle: null, header: {}, menu: [], footer: [], cards: [], cardImages: {}, images: [], files: [], credits: null, date: null, duration: null, creditList: [] };
   const handled = [], warnings = [], unhandled = [];
   const out = [];
   let fence = false, cardLevel = 0;
@@ -249,6 +249,9 @@ export function convert(source, file, { exists = inWorkingTree } = {}) {
       if (/^[a-z][\w+.-]*:/i.test(m[2])) continue;               // remote image, e.g. footer logos
       if (!m[1].trim()) warn(n, `image without alt text: ${m[2]}`);
       addImage(n, repoPath(m[2], file), cardLevel ? 'card' : 'inline');
+      // a card's picture, by the page the card leads to (the first picture under its heading)
+      const card = cardLevel && page.cards.at(-1);
+      if (card && !(card in page.cardImages)) page.cardImages[card] = repoPath(m[2], file);
     }
 
     // Links to repository files, relative or on GitHub, should point at files that exist.

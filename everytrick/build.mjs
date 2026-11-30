@@ -33,6 +33,7 @@ import { tmpdir } from 'node:os';
 import { gunzipSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import { BIBLIOGRAPHY, COPY_DATA, COPY_STYLES, CSL_COMMIT, DOWNLOADS, formatReferences, locate, prepareReferences, referencesHtml, report as citationReport } from './citations.mjs';
 import { readBook, REPO, REPO_ROOT, repoPath } from './convert.mjs';
 import { CITE_STYLES, ONE, scholarMeta, selfReferences } from './cite.mjs';
@@ -44,19 +45,23 @@ import { documentText, forwardHtml, itemFacts, mediaEditHtml, mediaIndexHtml, si
 import * as pagefind from 'pagefind';
 import { readRegister, resolveItems, RIGHTS, servedFrom, storedAt } from './register.mjs';
 import { checkout, longDate, matchParagraphs, readRegistry } from './versions.mjs';
-import { collageHtml } from './views/collage.mjs';
+import { collageViews } from './views/collage.mjs';
 
 // ---- Settings ------------------------------------------------------------------------------------------
 const NOINDEX = false;  // true hides every page from search engines (it was true while Juncture served the public site)
 // Preview builds include the Items' editing view and the Collage beta.
 const PREVIEW = process.argv.includes('--preview') || /^(1|true|yes)$/i.test(process.env.EVERYTRICK_PREVIEW || '');
+// The Collage's house arrangement (previews only; "Plan: Collage beta" in DEVELOPMENT.md): the seed whose order readers
+// see before they rearrange, and always without JavaScript. Any 1 to 16 lower-case letters and digits; to choose
+// another, rearrange the Collage on a preview until you like it and copy the seed from its address.
+const COLLAGE = { seed: 'hearhere' };
 // authors: the book's authors, as its citations name them, "Family, Given" ("Puwar, N., Hear Here: Spatial Practices";
 // see "Plan: copying citations" in DEVELOPMENT.md). A page names its own in its credits (convert.mjs).
 const PUBLICATION = { creators: ['Nirmal Puwar'], authors: [{ family: 'Puwar', given: 'Nirmal' }], publisher: 'Mattering Press', language: 'en' };
-const CONTRACT = '0.12';  // version of the page.json / publication.json / media.json format, and of the paragraph rule for new text
+const CONTRACT = '0.13';  // version of the page.json / publication.json / media.json format, and of the paragraph rule for new text
 // A frozen version keeps the paragraph rule of the contract it was frozen under ("contract" in versions.json). The
 // paragraph rule of contract 0.5 is the rule of 0.4, unchanged; 0.6's adds long descriptions to the blocks not numbered,
-// and 0.7 through 0.12 keep 0.6's.
+// and 0.7 through 0.13 keep 0.6's.
 // everytrickinthebook, the toolkit in this folder. Every footer names it with its version (everytrick/package.json),
 // and links the name to its home and the version to the list of what changed in each version.
 const TOOLKIT_HOME = 'https://everytrick.org/';
@@ -269,6 +274,10 @@ const sourceOf = (edition, path) => {
   return edition.take(path);
 };
 const jobs = editions.flatMap((edition) => edition.pages.flatMap((page) => page.images.map((job) => ({ ...job, root: sourceOf(edition, job.src) }))));
+// Every header picture also at a card's size, 800 px wide: a page's picture in publication.json when no card leads to it.
+for (const edition of editions) for (const page of edition.pages) {
+  if (page.header.image) jobs.push({ src: page.header.image, role: 'card', rotation: 0, file: page.file, root: sourceOf(edition, page.header.image) });
+}
 const { images, tiles, sources, widths } = await makeImages(jobs, REPO_ROOT, SITE);
 // The publisher's logos, shared by all editions like the images.
 for (const path of [FRAME.logo, FRAME.icon].filter(Boolean)) {
@@ -862,8 +871,15 @@ for (const edition of [latest, ...(newestRelease ? [newestRelease] : []), ...edi
     contract: CONTRACT, paragraphRule: edition.rule, title: home.title, subtitle: home.subtitle, ...PUBLICATION, url: siteUrl + edition.dir, markdown: 'publication.md',
     citation: { text: bare(edition.self.book.styles.house.cite), reference: withoutAccessed(edition.self.book.styles.house.text) },
     version: edition.version, everytrickinthebook: TOOLKIT_VERSION, versions: versionsList,
-    readingOrder: edition.order.map((file) => ({ id: file, url: edition.byFile.get(file).url, title: edition.byFile.get(file).title,
-      part: edition.backmatter.includes(file) ? 'backmatter' : 'body' })),
+    readingOrder: edition.order.map((file) => {
+      const page = edition.byFile.get(file), section = edition.section.get(file);
+      const inSection = section && section !== home.file ? section : null;
+      // its picture: the card that leads to it, or else its header picture, both 800 px wide
+      const src = (section && edition.byFile.get(section).cardImages[file]) || page.header.image;
+      const picture = src && images[`card|${src}|0`];
+      return { id: file, url: page.url, title: page.title, part: edition.backmatter.includes(file) ? 'backmatter' : 'body', section: inSection,
+        thumb: picture ? prefix + picture.url : null, width: picture?.width ?? null, height: picture?.height ?? null };
+    }),
     backmatter: { title: BACKMATTER.title, url: urlOf(BACKMATTER.about), sections: backmatterSections().map((x) => ({ id: x.id, title: x.title, url: x.url })) },
   }, null, 2) + '\n');
 
@@ -1195,15 +1211,26 @@ ${media}
   };
   writeFileSync(join(SITE, 'media.json'), JSON.stringify(mediaData, null, 2) + '\n');
 
+  // The Collage, on previews only (views/collage.mjs): a page for every section and kind of material, and for each pair
+  // that has tiles, in the order of the house seed. The order is worked out by assets/collage.js's own function, the one
+  // readers' browsers use for the seed in the address, so the two always agree.
   if (PREVIEW) {
     const publicationData = JSON.parse(readFileSync(join(SITE, 'publication.json'), 'utf8'));
-    mkdirSync(join(SITE, 'collage'), { recursive: true });
-    const frame = pageFrame('../', {
-      page: 'collage.md', manifest: latest.manifest, title: 'Collage',
-      views: 'true', 'on-collage': 'true', 'view-page': '../', 'view-markdown': '../publication/', noindex: 'true',
-    }, '');
-    writeFileSync(join(SITE, 'collage', 'index.html'), pandoc([...frame, ...filterArgs(['links'])],
-      rawBlock(collageHtml(publicationData, mediaData, '../')), 'the Collage preview'));
+    const sandbox = { window: {}, document: { querySelector: () => null } };
+    runInNewContext(readFileSync(join(TOOLKIT_DIR, 'assets', 'collage.js'), 'utf8'), sandbox);
+    const { arrange, SEED } = sandbox.window.everytrickCollage;
+    if (!SEED.test(COLLAGE.seed)) fail(`COLLAGE.seed in build.mjs, "${COLLAGE.seed}", must be 1 to 16 lower-case letters and digits`);
+    const views = collageViews({ publication: publicationData, media: mediaData, arrange, seed: COLLAGE.seed, script: `assets/collage.js?v=${ASSET_VERSION}` });
+    for (const view of views) {
+      const r = '../'.repeat(view.depth + 1);
+      const frame = pageFrame(r, {
+        page: 'collage.md', manifest: latest.manifest, title: 'Collage', pagetitle: view.title,
+        views: 'true', 'on-collage': 'true', 'view-page': r, 'view-markdown': `${r}publication/`, noindex: 'true',
+      }, '');
+      mkdirSync(join(SITE, 'collage', view.path), { recursive: true });
+      writeFileSync(join(SITE, 'collage', view.path, 'index.html'), pandoc([...frame, ...filterArgs(['links'])], rawBlock(view.html), `the Collage preview, collage/${view.path}`));
+    }
+    mediaReport.collage = views.length;
   }
 }
 
@@ -1272,7 +1299,7 @@ console.log(`Built ${pageCount} pages${editions.length > 1 ? ` in ${editions.len
   const counted = (list) => ['see', 'listen', 'watch', 'read'].map((k) => `${list.filter((it) => it.kind === k).length} ${k}`).join(', ');
   const numbered = media.items.filter((it) => it.number !== null), fresh = media.items.filter((it) => it.number === null);
   console.log(`  Media items: ${media.items.length}, ${numbered.length} with a number (${counted(numbered)})${fresh.length ? `, ${fresh.length} new, not numbered yet (${fresh.map((it) => it.name).join(', ')})` : ''}; ` +
-    `${mediaReport.pages} item pages, ${mediaReport.short} short addresses, ${mediaReport.forwards} former name${mediaReport.forwards === 1 ? '' : 's'} forwarded. The editing view ${PREVIEW ? 'is built: a preview build' : 'is not built: it is for previews only'}.`);
+    `${mediaReport.pages} item pages, ${mediaReport.short} short addresses, ${mediaReport.forwards} former name${mediaReport.forwards === 1 ? '' : 's'} forwarded. The editing view ${PREVIEW ? `and the Collage (${mediaReport.collage} pages) are built: a preview build` : 'and the Collage are not built: they are for previews only'}.`);
   const docs = [...documents.values()];
   if (docs.length) {
     console.log(`  Documents: ${docs.map((d) => `${d.name} (${d.kind === 'pdf' ? 'PDF' : `zine, copied on ${longDate(d.copy.fetched)}`}, ${d.pages.length} pages${d.text ? `, ${d.pages.reduce((n, p) => n + p.text.join(' ').split(/\s+/).filter(Boolean).length, 0)} words of text` : ''})`).join(', ')}; ` +
