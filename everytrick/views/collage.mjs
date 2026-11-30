@@ -59,7 +59,9 @@ const pathOf = (section, material) => [section, material].filter(Boolean).map((x
 function tileHtml(tile, root) {
   const kind = MATERIALS.find((m) => m.id === tile.material).kind;
   const image = tile.thumb ? `<img src="${esc(root + tile.thumb)}" width="${tile.width}" height="${tile.height}" alt="" loading="lazy" decoding="async">` : '';
-  return `<li data-id="${esc(tile.id)}"><a class="collage__tile${tile.thumb ? '' : ' collage__tile--words'}" href="${esc(root + tile.url)}">${image}<span class="collage__words"><span class="collage__kind">${esc(kind)}</span><span class="collage__title">${esc(tile.title)}</span></span></a></li>`;
+  // an item opens in the peek view (assets/peek.js), over the Collage; a page is opened itself
+  const peek = tile.material === 'pages' ? '' : ' data-peek="item"';
+  return `<li data-id="${esc(tile.id)}"><a class="collage__tile${tile.thumb ? '' : ' collage__tile--words'}" href="${esc(root + tile.url)}"${peek}>${image}<span class="collage__words"><span class="collage__kind">${esc(kind)}</span><span class="collage__title">${esc(tile.title)}</span></span></a></li>`;
 }
 
 // Every view of the Collage: { path, title, html }, path relative to collage/ ('' for collage/ itself). arrange is

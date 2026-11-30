@@ -66,7 +66,18 @@ For the publisher (Mattering Press).
 | E15 | The press's thanks in the Colophon ("We would like to thank" is unfinished) and the author's Acknowledgements | `about.md`, `about/acknowledgements.md` | Not shown |
 | E16 | The book's title on the press's catalogue page, "Here Here: Spatial Practices", and its link to the new address | matteringpress.org/books/herehere | As it is |
 | E17 | When to freeze the review version for the second peer review (`v0.9-review2`) | `versions.json` | Not frozen |
-| E18 | Themed routes in the Collage, like the first prototype's Rock, Glass Chapel, Live and Dye Garden and Archive: whether to offer them, which themes, and which pages and items belong to each (with the author; it may be the same answer as E14) | The Collage, on previews ("Plan: Collage beta" in `DEVELOPMENT.md`) | Filters by the book's sections only |
+
+## Bundle E: the Collage
+
+For Nirmal Puwar: a first look at the Collage, a way into the book through its pages and items, before it is public.
+Drafted 30 November 2026; not yet sent. Its preview, kept until she has replied and updated as the Collage changes:
+<https://collage-review.hearhere-preview.pages.dev/collage/> (open to anyone with the address, not listed anywhere,
+not indexed; see "Plan: Collage beta" in `DEVELOPMENT.md`).
+
+| | Question | Where | Default until answered |
+|---|---|---|---|
+| E18 | Themed routes in the Collage, like the first prototype's Rock, Glass Chapel, Live and Dye Garden and Archive: whether to offer them, which themes, and which pages and items belong to each (it may be the same answer as E14, for the publisher) | The Collage, on previews ("Plan: Collage beta" in `DEVELOPMENT.md`) | Filters by the book's sections only |
+| E19 | Her response to the Collage: what is missing, what should not be there, which pictures or titles do not work as tiles | The Collage preview above | As built |
 
 ## Settled
 

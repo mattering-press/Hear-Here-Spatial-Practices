@@ -12,6 +12,19 @@ takes on the current design.
 The middle number goes up when something readers see or use changes, the last one for fixes that change nothing a
 reader sees. How to add a version: ‘Versions of the book and of everytrick’ in `DEVELOPMENT.md`.
 
+## 1.33.0
+
+30 November 2026. The Collage's items open in the peek view, on previews (the publisher, 2026-11-30).
+
+- **An item's tile** in the Collage opens the item over the Collage, in a wider peek view: the picture, the recording
+  in the browser's own player, the film or a document's row of pages, with its caption, and below it the item's facts
+  with "To cite" and Copy citation. The head of the window, "Item 27 · its title", leads to the item's page, and so
+  does the picture, where it can be zoomed. Esc, the ×, a click beside the window and Back close it; the Collage keeps
+  its filters and arrangement.
+- Without JavaScript, or with Cmd/Ctrl-click, the tile leads to the item's page as before. A page's tile still opens
+  the page.
+- A link marked `data-peek="item"` shows the whole of an item's page in the peek view (`assets/peek.js`).
+
 ## 1.32.0
 
 30 November 2026. The Collage, on previews: its arrangement and its filters (the publisher, 2026-11-28).
