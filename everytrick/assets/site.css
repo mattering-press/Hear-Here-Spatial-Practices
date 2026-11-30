@@ -910,3 +910,21 @@ main:has(> .collage) { max-width: var(--wide); padding-inline: var(--gap); }
 .collage__words { display: grid; gap: 0.25rem; padding: 0.7rem 0.8rem 0.8rem; }
 .collage__kind { color: var(--colour-muted); font-size: 0.8rem; }
 .collage__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-weight: var(--weight-strong); line-height: 1.35; overflow-wrap: anywhere; }
+/* a recording on its tile: a play button in the tile's lower corner (beside the link, not in it), and the "Now playing"
+   bar at the foot of the window (assets/collage.js) */
+.collage__item--plays { position: relative; }
+.collage__item--plays .collage__words { padding-bottom: 3.25rem; }
+.collage__play { position: absolute; left: 0.8rem; bottom: 0.8rem; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.75rem 0.3rem 0.55rem; border: 1px solid var(--colour-text); border-radius: 999px; background: var(--colour-surface); color: var(--colour-text); font: inherit; font-size: 0.8125rem; font-variant-numeric: tabular-nums; line-height: 1.3; cursor: pointer; }
+.collage__play[hidden] { display: none; }
+.collage__play svg { fill: currentColor; }
+.collage__play.is-current { background: var(--colour-text); color: var(--colour-surface); }
+@media (hover: hover) { .collage__play:hover { border-color: var(--colour-accent); } }
+.collage-sound { position: fixed; z-index: 30; left: 50%; bottom: 0.75rem; transform: translateX(-50%); box-sizing: border-box; width: min(40rem, calc(100vw - 1.5rem)); display: flex; align-items: center; gap: 0.75rem; padding: 0.45rem 0.5rem 0.45rem 0.45rem; border: 1px solid var(--colour-rule); border-radius: 999px; background: var(--colour-surface); color: var(--colour-text); box-shadow: 0 8px 28px rgb(0 0 0 / 0.18); font-size: 0.875rem; }
+.collage-sound[hidden] { display: none; }
+.collage-sound__play, .collage-sound__close { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid var(--colour-text); border-radius: 999px; background: var(--colour-text); color: var(--colour-surface); cursor: pointer; }
+.collage-sound__play svg { fill: currentColor; }
+.collage-sound__close { border-color: var(--colour-rule); background: none; color: var(--colour-text); }
+.collage-sound__title { flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--colour-text); white-space: nowrap; text-overflow: ellipsis; }
+.collage-sound__time { flex: none; color: var(--colour-muted); font-variant-numeric: tabular-nums; }
+body.has-collage-sound main { padding-bottom: 5rem; }
+@media print { .collage__play, .collage-sound { display: none !important; } }

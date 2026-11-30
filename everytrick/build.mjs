@@ -58,10 +58,10 @@ const COLLAGE = { seed: 'hearhere' };
 // authors: the book's authors, as its citations name them, "Family, Given" ("Puwar, N., Hear Here: Spatial Practices";
 // see "Plan: copying citations" in DEVELOPMENT.md). A page names its own in its credits (convert.mjs).
 const PUBLICATION = { creators: ['Nirmal Puwar'], authors: [{ family: 'Puwar', given: 'Nirmal' }], publisher: 'Mattering Press', language: 'en' };
-const CONTRACT = '0.14';  // version of the page.json / publication.json / media.json format, and of the paragraph rule for new text
+const CONTRACT = '0.15';  // version of the page.json / publication.json / media.json format, and of the paragraph rule for new text
 // A frozen version keeps the paragraph rule of the contract it was frozen under ("contract" in versions.json). The
 // paragraph rule of contract 0.5 is the rule of 0.4, unchanged; 0.6's adds long descriptions to the blocks not numbered,
-// and 0.7 through 0.14 keep 0.6's.
+// and 0.7 through 0.15 keep 0.6's.
 // everytrickinthebook, the toolkit in this folder. Every footer names it with its version (everytrick/package.json),
 // and links the name to its home and the version to the list of what changed in each version.
 const TOOLKIT_HOME = 'https://everytrick.org/';
@@ -1035,7 +1035,9 @@ const mediaReport = { pages: 0, short: 0, forwards: 0 };
       if (!c) captions.push(c = { text: a.caption, pages: [] });
       if (!c.pages.includes(a.pageTitle)) c.pages.push(a.pageTitle);
     }
-    let thumb = null, files = [], duration = null, docType = '';
+    // playable: the recording or video file itself, for views that play it (media.json `file`): the MP3 on GitHub,
+    // or a video file in the site; null for anything else
+    let thumb = null, files = [], duration = null, docType = '', playable = null;
     const source = first?.found.source || it.source;
     const doc = documents.get(it.name) || null;
     if (doc) {
@@ -1061,10 +1063,12 @@ const mediaReport = { pages: 0, short: 0, forwards: 0 };
     } else if (!/^[a-z][\w+.-]*:/i.test(source)) {
       if (it.kind === 'listen') {
         duration = audio[source]?.duration ?? null;
+        playable = rawGitHub(source);
         files = [{ label: 'The recording (MP3)', url: rawGitHub(source), external: true }];
         if (audio[source]?.cueFile) files.push({ label: 'When each paragraph is heard (WebVTT)', url: rawGitHub(audio[source].cueFile), external: true });
       } else {
         files = [{ label: `The ${it.kind === 'watch' ? 'video' : 'document'} (${source.split('.').pop().toUpperCase()})`, url: source, download: true }];
+        if (it.kind === 'watch') playable = source;
         const poster = first?.found.poster && image('poster', first.found.poster, 0);
         if (poster) thumb = { url: poster.url, width: poster.width, height: poster.height };
       }
@@ -1089,7 +1093,7 @@ const mediaReport = { pages: 0, short: 0, forwards: 0 };
       heading: it.title || first?.caption || first?.found.title || apps[0]?.caption || it.name,
       alsoIn: frozenWith.filter((e) => !(first && first.edition === e)).map((e) => ({ label: e.version.label, places: apps.filter((a) => a.edition === e) })),
       sinceLabel: since ? since.version.label : it.since ? `Version ${it.since}` : '', sinceUrl: since ? since.dir : null,
-      stored: storedAt(it, doc?.copy), served: servedFrom(it, doc?.copy), thumb, files, duration, docType, doc,
+      stored: storedAt(it, doc?.copy), served: servedFrom(it, doc?.copy), thumb, files, duration, docType, doc, playable,
       transcript: it.kind === 'listen' ? transcripts.get(source) || null : null,
       block: first?.found.block || null, blockPage: first?.file || 'README.md',
     };
@@ -1216,6 +1220,7 @@ ${media}
       rights: it.rights || '', rights_label: it.rightsLabel || '', rights_note: it.rightsNote || '', cite_as: it.citeAs || '', title: it.title || '',
       url: it.url, short: it.short, caption: it.shown[0]?.caption ?? '',
       thumb: it.thumb?.url ?? null, width: it.thumb?.width ?? null, height: it.thumb?.height ?? null,
+      file: it.playable, duration: it.duration == null ? null : Math.round(it.duration * 10) / 10,
       former_names: it.formerNames, former_sources: it.formerSources,
       stored: it.stored.label, served: it.served.label, first_published: it.firstPublished || null, last_changed: it.lastChanged || null,
       pages: it.doc ? it.doc.pages.length : null, document: it.doc ? it.doc.json : null,
