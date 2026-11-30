@@ -6,7 +6,8 @@
 //  * The section is the element the link's #id names, or the one data-peek names (data-peek="facts": an item's number
 //    leads to the item's page, and the window shows that page's facts, #facts, not the picture again), or, with
 //    data-peek="passage", the passage that holds it (the Bibliography's "Cited in": the paragraph that cites a work,
-//    with the citation marked, and "para. 2" in the window's head). If that is a heading, it is the heading and everything after
+//    with the citation marked, and "para. 2" in the window's head), or, with data-peek="item", the whole of an item's
+//    page: the item (its picture, player, film or pages) and its facts (a tile of the Collage). If that is a heading, it is the heading and everything after
 //    it, up to the next heading of the same level or a higher one; otherwise the element alone.
 //  * The window is a <dialog>, opened as a modal: Esc, the × and a click beside the window close it, and so does the
 //    browser's Back (the window adds a step to the history, which matters most on a phone, where it fills the screen).
@@ -46,9 +47,13 @@
   // (A numbered paragraph or a margin note first, then the nearest of the rest.)
   var PASSAGES = ['.para, aside.margin', 'figure, blockquote, li, p'];
   // the section #id of a fetched page: its elements, in order, or null; with a passage, { nodes, mark }
-  function sectionOf(doc, id, passage) {
+  function sectionOf(doc, id, passage, whole) {
     var main = doc.querySelector('main'), target = id && doc.getElementById(id);
     if (!main || !target || !main.contains(target)) return null;
+    if (whole) {
+      var all = [].filter.call(main.children, function (n) { return n.tagName !== 'SCRIPT'; });
+      return all.length ? { nodes: all, whole: true } : null;
+    }
     if (passage) {
       var holder = target.closest(PASSAGES[0]) || target.closest(PASSAGES[1]);
       if (!holder || !main.contains(holder) || holder === target) return null;
@@ -102,6 +107,7 @@
   function show(url, doc, section) {
     var nodes = section.nodes;
     if (!dialog) make();
+    dialog.classList.toggle('peek--item', !!section.whole);
     var page = pageOf(url);
     body.textContent = '';
     // the element to mark, found again in the copy by its place among the passage's elements
@@ -124,6 +130,8 @@
       el.removeAttribute('aria-describedby');
       el.removeAttribute('data-popover');
     });
+    // an item's picture leads to the item's page, where it can be zoomed, rather than to the largest file
+    if (section.whole) [].forEach.call(body.querySelectorAll('a.figure-picture'), function (a) { a.href = url.href; });
     var name = [textOf(doc.querySelector('.page-section')), textOf(doc.querySelector('.page-title')) || doc.title].filter(Boolean).join(' · ');
     // a passage's place: its paragraph or margin note
     var holder = section.holder, where = holder && holder.id && (/^p(\d+)$/.exec(holder.id) || /^n(\d+)$/.exec(holder.id));
@@ -151,8 +159,8 @@
   [].forEach.call(links, function (link) {
     var url;
     try { url = new URL(link.href, location.href); } catch (e) { return; }
-    var kind = link.getAttribute('data-peek'), passage = kind === 'passage';
-    var id = (!passage && kind) || decodeURIComponent(url.hash.slice(1));
+    var kind = link.getAttribute('data-peek'), passage = kind === 'passage', whole = kind === 'item';
+    var id = whole ? 'main' : (!passage && kind) || decodeURIComponent(url.hash.slice(1));
     // a section of another page of this site; on its own page the link is an ordinary one
     if (!id || url.origin !== location.origin || pageOf(url) === pageOf(new URL(location.href))) return;
     var warm = function () { load(url).catch(function () {}); };
@@ -163,7 +171,7 @@
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       load(url).then(function (doc) {
-        var section = sectionOf(doc, id, passage);
+        var section = sectionOf(doc, id, passage, whole);
         if (!section) throw new Error('no section ' + id);
         show(url, doc, section);
       }).catch(function () { location.href = url.href; });

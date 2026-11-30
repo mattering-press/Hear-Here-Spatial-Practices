@@ -372,7 +372,9 @@ In the HTML of a page, an item's figure, or its player's `<div class="player">`,
 
 On a page the pill also has `data-peek="facts"` (since everytrickinthebook 1.28.0), which opens the facts of the
 item's page, `<div class="item-about" id="facts">` (a reader's facts, then the rest under "More about this item";
-since everytrickinthebook 1.29.0), in a window over the page; its address stays the item's.
+since everytrickinthebook 1.29.0), in a window over the page; its address stays the item's. A link with
+`data-peek="item"` (a tile of the Collage, on previews; since everytrickinthebook 1.33.0) shows the whole of the item's
+page there instead: the item and its facts.
 An item not numbered yet has `<a class="item-number is-new" href="…" aria-label="New item, not yet numbered">new</a>`.
 The credit follows the caption, as `<span class="item-credit"> · Photo: …</span>`, when the item has one. The rights
 are shown on the item's page and in the Items, the source on the item's page, never in the caption line; an empty

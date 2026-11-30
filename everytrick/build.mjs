@@ -1228,7 +1228,9 @@ ${media}
         views: 'true', 'on-collage': 'true', 'view-page': r, 'view-markdown': `${r}publication/`, noindex: 'true',
       }, '');
       mkdirSync(join(SITE, 'collage', view.path), { recursive: true });
-      writeFileSync(join(SITE, 'collage', view.path, 'index.html'), pandoc([...frame, ...filterArgs(['links'])], rawBlock(view.html), `the Collage preview, collage/${view.path}`));
+      // the citation data that cite.js needs to offer Copy citation for an item shown in the peek view
+      const html = `${view.html}\n${citeScript({ version: latest.version, site: siteUrl, styles: citeStyles })}`;
+      writeFileSync(join(SITE, 'collage', view.path, 'index.html'), pandoc([...frame, ...filterArgs(['links'])], rawBlock(html), `the Collage preview, collage/${view.path}`));
     }
     mediaReport.collage = views.length;
   }

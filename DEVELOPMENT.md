@@ -712,8 +712,9 @@ Decided by the publisher on 2026-11-28 and 2026-11-30, and built in everytrickin
 - **Pages lead to the page.** A page's tile opens the page itself; the Collage switch in the header of every page
   leads back to the view of the Collage the reader last had (filters and seed, kept for the visit in
   `sessionStorage`), and so does the browser's Back.
-- **Items open in the peek view** (next): an item's tile will show the item and its facts in the peek view, over the
-  Collage, as the items' numbers do; without JavaScript it leads to the item's page.
+- **Items open in the peek view** (everytrickinthebook 1.33.0): an item's tile shows the item and its facts in the
+  peek view, over the Collage (see "Plan: the peek view"); without JavaScript, or with Cmd/Ctrl-click, it leads to the
+  item's page. The window's own step in the history closes it on Back, and the Collage keeps its arrangement.
 
 After that, curation of tiles and excerpts.
 
@@ -1356,6 +1357,12 @@ is playing and the reader's settings.
   quotation or list item that holds the citation), with the citation marked, and "Introduction · para. 2" in its
   head, which leads to the passage on its page. A reader checks one passage after another without leaving the
   Bibliography. The link carries `data-peek="passage"`. "Listed in" still leads to the page's reference list.
+- **The Collage's items** (the publisher, 2026-11-30; everytrickinthebook 1.33.0, previews only): an item's tile
+  opens the whole of the item's page in a wider window: the picture, the recording in the browser's own player, the
+  film, or a document's row of pages, with its caption, and its facts with Copy citation. A document opens here too,
+  unlike elsewhere, because the Collage is for looking around; the whole document is a click away on its page. The
+  picture leads to the item's page, where it can be zoomed. The link carries `data-peek="item"`. A page's tile still
+  opens the page.
 - **Later:** cross-references between chapters ("see para. 12") and notes that point elsewhere, when the new
   chapters bring them. Search results could show their paragraph first, but search already has its × back to the
   reader's place; left unless readers ask.
