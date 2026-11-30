@@ -44,18 +44,19 @@ import { documentText, forwardHtml, itemFacts, mediaEditHtml, mediaIndexHtml, si
 import * as pagefind from 'pagefind';
 import { readRegister, resolveItems, RIGHTS, servedFrom, storedAt } from './register.mjs';
 import { checkout, longDate, matchParagraphs, readRegistry } from './versions.mjs';
+import { collageHtml } from './views/collage.mjs';
 
 // ---- Settings ------------------------------------------------------------------------------------------
 const NOINDEX = false;  // true hides every page from search engines (it was true while Juncture served the public site)
-// A build for a preview adds the Items' editing view, /media-index/edit/; the public site never has it.
+// Preview builds include the Items' editing view and the Collage beta.
 const PREVIEW = process.argv.includes('--preview') || /^(1|true|yes)$/i.test(process.env.EVERYTRICK_PREVIEW || '');
 // authors: the book's authors, as its citations name them, "Family, Given" ("Puwar, N., Hear Here: Spatial Practices";
 // see "Plan: copying citations" in DEVELOPMENT.md). A page names its own in its credits (convert.mjs).
 const PUBLICATION = { creators: ['Nirmal Puwar'], authors: [{ family: 'Puwar', given: 'Nirmal' }], publisher: 'Mattering Press', language: 'en' };
-const CONTRACT = '0.11';  // version of the page.json / publication.json / media.json format, and of the paragraph rule for new text
+const CONTRACT = '0.12';  // version of the page.json / publication.json / media.json format, and of the paragraph rule for new text
 // A frozen version keeps the paragraph rule of the contract it was frozen under ("contract" in versions.json). The
 // paragraph rule of contract 0.5 is the rule of 0.4, unchanged; 0.6's adds long descriptions to the blocks not numbered,
-// and 0.7, 0.8, 0.9 and 0.10 keep 0.6's.
+// and 0.7 through 0.12 keep 0.6's.
 // everytrickinthebook, the toolkit in this folder. Every footer names it with its version (everytrick/package.json),
 // and links the name to its home and the version to the list of what changed in each version.
 const TOOLKIT_HOME = 'https://everytrick.org/';
@@ -386,6 +387,7 @@ const deeper = (root) => (root === './' ? '../' : root + '../');
 // The parts of the frame that are the same on every page of an edition (template.html); s is the site's root. (The
 // menu's entry for the back matter is backmatterMenu's.)
 const frameMeta = (edition, s) => ({
+  'view-collage': PREVIEW ? join2(s, 'collage/') : '',
   'book-title': edition.home.title, credit: FRAME.credit, publisher: PUBLICATION.publisher, 'publisher-url': FRAME.publisherUrl,
   licence: FRAME.licence?.name, 'licence-url': FRAME.licence?.url, logo: FRAME.logo && s + FRAME.logo, icon: FRAME.icon && s + FRAME.icon,
 });
@@ -1177,18 +1179,32 @@ ${media}
   }
 
   // media.json: every item, for other frontends (CONTRACT.md). URLs are relative to the site's root.
-  writeFileSync(join(SITE, 'media.json'), JSON.stringify({
+  const mediaData = {
     contract: CONTRACT, everytrickinthebook: TOOLKIT_VERSION, title: latest.home.title, url: siteUrl,
     items: views.map((it) => ({
       number: it.number, kind: it.kind, name: it.name, source: it.source, since: it.since || null, credit: it.credit || '',
       rights: it.rights || '', rights_label: it.rightsLabel || '', rights_note: it.rightsNote || '', cite_as: it.citeAs || '', title: it.title || '',
-      url: it.url, short: it.short, caption: it.shown[0]?.caption ?? '', former_names: it.formerNames, former_sources: it.formerSources,
+      url: it.url, short: it.short, caption: it.shown[0]?.caption ?? '',
+      thumb: it.thumb?.url ?? null, width: it.thumb?.width ?? null, height: it.thumb?.height ?? null,
+      former_names: it.formerNames, former_sources: it.formerSources,
       stored: it.stored.label, served: it.served.label, first_published: it.firstPublished || null, last_changed: it.lastChanged || null,
       pages: it.doc ? it.doc.pages.length : null, document: it.doc ? it.doc.json : null,
       appearances: it.apps.map((a) => ({ edition: a.edition.version.id, page: a.file, url: /^#|^$/.test(a.link) ? `./${a.link}` : a.link, anchor: a.anchor || null,
         after: a.after || null, caption: a.caption, alt: a.alt, description: a.found.description_text || '', description_by: a.found.description_by || '' })),
     })),
-  }, null, 2) + '\n');
+  };
+  writeFileSync(join(SITE, 'media.json'), JSON.stringify(mediaData, null, 2) + '\n');
+
+  if (PREVIEW) {
+    const publicationData = JSON.parse(readFileSync(join(SITE, 'publication.json'), 'utf8'));
+    mkdirSync(join(SITE, 'collage'), { recursive: true });
+    const frame = pageFrame('../', {
+      page: 'collage.md', manifest: latest.manifest, title: 'Collage',
+      views: 'true', 'on-collage': 'true', 'view-page': '../', 'view-markdown': '../publication/', noindex: 'true',
+    }, '');
+    writeFileSync(join(SITE, 'collage', 'index.html'), pandoc([...frame, ...filterArgs(['links'])],
+      rawBlock(collageHtml(publicationData, mediaData, '../')), 'the Collage preview'));
+  }
 }
 
 // 6b. Former addresses, forwarded with their fragments: in an edition that has a page under its new name only, its old

@@ -1,4 +1,4 @@
-# Page data, contract 0.10
+# Page data, contract 0.12
 
 The build writes JSON beside the HTML so that other frontends (the collage index, a Tapestry export) can
 read the book without parsing HTML: `publication.json` at the root of each edition, a `page.json` beside every
@@ -50,7 +50,8 @@ matter the day a page's event was held or its podcast recorded and a list of eve
 matter and credits"): `date` and `credit_list` in page.json, and a Credits section in the HTML; its paragraph rule is
 0.6's, unchanged. 0.11 (everytrickinthebook 1.24.0) makes the back matter two pages, About this book (`about/`, from
 `about.md`, with no paragraph numbers) and Bibliography and items (see "Back matter"): `backmatter.sections` in
-publication.json lists those two; its paragraph rule is 0.6's, unchanged.
+publication.json lists those two; its paragraph rule is 0.6's, unchanged. 0.12 (everytrickinthebook 1.30.0) adds the
+thumbnail URL and dimensions to each item in media.json, for views such as Collage. The paragraph rule is unchanged.
 
 ## Editions
 
@@ -74,7 +75,7 @@ depends only on the page's content, as its Markdown view (`index.md`) has it, ne
 stylesheet. Every version is rebuilt with the current toolkit, so a frozen version is numbered by the rule of the
 contract it was frozen under (`contract` in its entry in `versions.json`), and a rule never changes within a contract
 version: changing it would renumber the paragraphs of frozen versions and break every citation of them. The rule
-below is contract 0.6's, which 0.7, 0.8, 0.9 and 0.10 kept unchanged: contract 0.4's, which 0.5 kept unchanged, with long descriptions added to the blocks that are
+below is contract 0.6's, which 0.7 through 0.12 kept unchanged: contract 0.4's, which 0.5 kept unchanged, with long descriptions added to the blocks that are
 not numbered (no page of 0.4 or 0.5 had one). Contract 0.3, which numbers version 0.1, differs only for lists (see the
 list item below).
 
@@ -197,8 +198,8 @@ address forwards to `about/`. The addresses used before contract 0.8, `reference
 
 | field | value |
 |---|---|
-| `contract` | `"0.10"`, the version of this format |
-| `paragraphRule` | the contract whose paragraph rule numbered this edition: `"0.10"` for the latest text, the `contract` of its entry in `versions.json` for a frozen version (`"0.3"` for version 0.1) |
+| `contract` | `"0.12"`, the version of this format |
+| `paragraphRule` | the contract whose paragraph rule numbered this edition: `"0.12"` for the latest text, the `contract` of its entry in `versions.json` for a frozen version (`"0.3"` for version 0.1) |
 | `title`, `subtitle` | from the header of the home page (`README.md`) |
 | `creators` | list of names |
 | `authors` | the book's authors as its citations name them, CSL names: `{ family, given }` (`PUBLICATION` in `build.mjs`); until contract 0.10, `editors` |
@@ -385,7 +386,7 @@ At the root of the site, every media item, for other frontends. Its URLs are rel
 |---|---|
 | `contract`, `everytrickinthebook` | as in publication.json |
 | `title`, `url` | the book's title, and where the site is published |
-| `items` | every item, the numbered ones by number, then the new ones in order of first appearance: `{ number, kind, name, source, since, credit, rights, rights_label, rights_note, cite_as, title, url, short, caption, former_names, former_sources, stored, served, first_published, last_changed, pages, document, appearances }` |
+| `items` | every item, the numbered ones by number, then the new ones in order of first appearance: `{ number, kind, name, source, since, credit, rights, rights_label, rights_note, cite_as, title, url, short, caption, thumb, width, height, former_names, former_sources, stored, served, first_published, last_changed, pages, document, appearances }` |
 
 - `number`, `kind`, `name`, `source`, `since`, `credit`, `rights`, `rights_note`, `cite_as`, `title`, `former_names`,
   `former_sources`: as in the register (`number` and `since` are `null` for a new item, `credit`, `rights`,
@@ -395,6 +396,8 @@ At the root of the site, every media item, for other frontends. Its URLs are rel
 - `url`: its item page (`"see/boulder-font/"`); `short`: its short address (`"37/"`), `null` for a new item
 - `caption`: its caption where it is shown (in the latest text, or else in the newest frozen version that has it), plain
   text
+- `thumb`, `width`, `height`: the thumbnail's URL relative to the site's root and its pixel dimensions. These
+  describe the small image or poster the build already has for the item. All three are `null` when it has no thumbnail.
 - `stored`, `served`: where it is kept and where readers' browsers get it from, for people: `"this repository"`,
   `"Internet Archive"`, `"YouTube"` …; `"our own site"`, `"GitHub, as a raw file"`, `"archive.org"` … (a zine copied from
   archive.org is stored on the Internet Archive and served from our own site)

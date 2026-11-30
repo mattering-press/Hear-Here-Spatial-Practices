@@ -12,9 +12,9 @@ takes on the current design.
 The middle number goes up when something readers see or use changes, the last one for fixes that change nothing a
 reader sees. How to add a version: ‘Versions of the book and of everytrick’ in `DEVELOPMENT.md`.
 
-## 1.30.0
+## 1.31.0
 
-28 November 2026. The peek view: the Bibliography's passages (the publisher, 2026-11-28).
+30 November 2026. The peek view: the Bibliography's passages (the publisher, 2026-11-28).
 
 The **peek view** is what the publisher calls the window that shows part of another page over the page being read
 (the entries for 1.27.0 to 1.29.0 call it the peek window). It now has three uses: How to cite in a page's note, an
@@ -26,6 +26,14 @@ item's number, and now the Bibliography.
   The reader checks one passage after another and stays in the Bibliography. "Listed in" leads to the page's
   reference list as before.
 - A link's `data-peek="passage"` shows the passage that holds the element its address names.
+
+## 1.30.0
+
+28 November 2026. The first Collage beta is available on branch previews.
+
+- The view switch opens Collage, a grid of links to the book's pages and items. It works without JavaScript.
+- media.json includes each item's thumbnail and its dimensions when the build has one (contract 0.12).
+  Existing paragraph numbers and the book's version stay the same.
 
 ## 1.29.0
 

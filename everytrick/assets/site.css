@@ -877,3 +877,14 @@ main .page-credits h2 { font-size: 1.1rem; }
 .colophon__versions li:last-child { border-bottom: 1px solid var(--colour-rule); }
 .colophon__versions-what { display: inline-block; min-width: 4rem; color: var(--colour-muted); }
 .colophon__versions-here, .colophon__versions-gap { color: var(--colour-muted); }
+
+
+/* Collage preview */
+main:has(> .collage) { max-width: var(--wide); padding-inline: var(--gap); }
+.collage__tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; padding: 0; list-style: none; }
+.collage__tile { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; background: var(--colour-surface); border: 1px solid var(--colour-rule); border-radius: var(--radius); color: var(--colour-text); text-decoration: none; overflow: hidden; }
+.collage__tile:hover .collage__title { text-decoration: underline; }
+.collage__tile img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.collage__words { display: grid; gap: 0.25rem; padding: 0.85rem 1rem; }
+.collage__kind { color: var(--colour-muted); font-size: 0.8rem; }
+.collage__title { font-weight: var(--weight-strong); line-height: 1.35; }
