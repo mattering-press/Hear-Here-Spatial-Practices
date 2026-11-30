@@ -210,7 +210,7 @@ What is in `everytrick/`:
 - `scripts/number-media.mjs` (`npm run number-media -- <version>`): numbers the media items of a frozen version that have no number yet, in its reading order, and writes the register (see "Freezing a version for review or release")
 - `scripts/fetch-zine.mjs` (`npm run fetch-zine -- <identifier>`): copies a zine's page images from archive.org into `media/zines/<identifier>/`, once, on the editor's computer (see "Documents and zines")
 - `template.html`: the HTML around every page. It links the stylesheet and scripts with `?v=` and a hash of their contents, so that browsers fetch them again after every change instead of keeping an old copy
-- `assets/`: `site.css` (colours, fonts and spacing are set at its top), `search.js` (the search page; see "Plan: search"), `place.js` (keeps the reader's place for the search page's ×), `zoom.js` (the pictures' Zoom buttons, the zoom viewer and the pause button of animations, and the documents' Open buttons and their viewer, in a dialog or on the document's own page; see "Plan: image display and the zoom viewer" and "Documents and zines"), `player.js` (the podcast player and its docked bar; see "Plan: podcast player and transcript"), `citations.js` (the citations' popups), `copy.js` (copying for the scripts below: the reader's citation settings, the clipboard and the status line), `cite.js` (Copy quote, Cite, How to cite in the reader's style, the media items' citations and the popups' Copy buttons; see "Plan: copying citations"), `paragraphs.js` (copies a paragraph's link; points the version notice at the passage being read), `margins.js` (sets margin notes in the margin on wide screens), `media-index.js` (the Media Index's filters, and the editing view's fields, checks and change sheet), `menu.js` (the header's menu button, and the back matter's entry and its list), `references.js` (the References page's Copy buttons and their menu), `peek.js` (the peek window, which shows a section of another page over the page being read; see "Plan: the peek window")
+- `assets/`: `site.css` (colours, fonts and spacing are set at its top), `search.js` (the search page; see "Plan: search"), `place.js` (keeps the reader's place for the search page's ×), `zoom.js` (the pictures' Zoom buttons, the zoom viewer and the pause button of animations, and the documents' Open buttons and their viewer, in a dialog or on the document's own page; see "Plan: image display and the zoom viewer" and "Documents and zines"), `player.js` (the podcast player and its docked bar; see "Plan: podcast player and transcript"), `citations.js` (the citations' popups), `copy.js` (copying for the scripts below: the reader's citation settings, the clipboard and the status line), `cite.js` (Copy quote, Cite, How to cite in the reader's style, the media items' citations and the popups' Copy buttons; see "Plan: copying citations"), `paragraphs.js` (copies a paragraph's link; points the version notice at the passage being read), `margins.js` (sets margin notes in the margin on wide screens), `media-index.js` (the Media Index's filters, and the editing view's fields, checks and change sheet), `menu.js` (the header's menu button, and the back matter's entry and its list), `references.js` (the References page's Copy buttons and their menu), `peek.js` (the peek view, which shows a section of another page over the page being read; see "Plan: the peek view")
 - `images.mjs`: resized images (each zoomable picture in several widths for `srcset`) and the tiles for zooming; an animated GIF becomes an animated WebP and a still; each page of a document gets tiles and two widths (400 and 800 px)
 - `audio.mjs`: reads the length of an MP3 from the file, for the podcast players
 - `check.mjs`, `serve.mjs`: the link check (including every page of every document; it also confirms that every
@@ -1093,8 +1093,8 @@ The data are in `everytrick/CONTRACT.md` ("Front matter and credits", "Citing th
 - **Copy citation** copies the page's reference, the chapter, in the reader's style, in one click, as the ¶ does,
   and the status line says so briefly ("Citation copied, in APA"; the publisher, 2026-11-24). On the latest text it
   cites the newest release that has the page. The home page's note leaves out the author, whom its opening names. Without JavaScript the button is hidden and How to cite remains.
-  The note's "How to cite" opens the How to cite section of About this book in the peek window, over the page
-  (everytrickinthebook 1.27.0; see "Plan: the peek window").
+  The note's "How to cite" opens the How to cite section of About this book in the peek view, over the page
+  (everytrickinthebook 1.27.0; see "Plan: the peek view").
 - **How to cite this book** (the publisher, 2026-11-24, replacing How to cite this page at the end of every page and
   its link at the top): a fourth part of About this book, `about/how-to-cite/`, from `about/how-to-cite.md`, which the
   publisher writes. It explains the settings (citation style; Copy citations as Formatted or Plain text, and why one
@@ -1286,10 +1286,11 @@ see "About this book".
   `about/bibliography-and-items/#<key>`. That is contract 0.8, whose paragraph rule is 0.7's, unchanged; no paragraph
   of an existing page changed its number.
 
-## Plan: the peek window
+## Plan: the peek view
 
-Agreed with the publisher on 2026-11-28. A reader who clicked "How to cite" in a page's note landed in the middle of
-About this book, with no way back but the browser's. The peek window shows such a section over the page being read,
+Agreed with the publisher on 2026-11-28, who named it the peek view (until everytrickinthebook 1.29.0 it was
+called the peek window in the changelog). A reader who clicked "How to cite" in a page's note landed in the middle of
+About this book, with no way back but the browser's. The peek view shows such a section over the page being read,
 so that a reader checks something without losing their place: the page stays where it was, and so do a podcast that
 is playing and the reader's settings.
 
@@ -1317,12 +1318,20 @@ is playing and the reader's settings.
   appears, its credit and rights where the register has them, its files, and "To cite" in the reader's style with
   Copy citation. The picture or player is not shown again, since the reader is looking at it. The link's address
   stays the item's page, and the window's head ("Item 27 · its title") leads there. The link carries
-  `data-peek="facts"`, which names what to show on the page it leads to (`<dl class="item-facts" id="facts">`). In
+  `data-peek="facts"`, which names what to show on the page it leads to (`<div class="item-about" id="facts">`). In
   the Media Index a number still leads to the item's page, which is where a reader of the index is going.
 - **A reader's facts first** (the publisher, 2026-11-28; everytrickinthebook 1.29.0): the window and the item's page
   show the number, where the item appears, its credit, rights and source, and "To cite"; its addresses, versions,
   dates, storage and files are under "More about this item", a toggle with a chevron, closed. About this book says
   "Click the number to see the item's details".
+- **The Bibliography's "Cited in"** (the publisher, 2026-11-28; everytrickinthebook 1.31.0): each passage a work is
+  cited in ("Introduction, para. 2") opens in the peek view: the paragraph alone (or the margin note, figure,
+  quotation or list item that holds the citation), with the citation marked, and "Introduction · para. 2" in its
+  head, which leads to the passage on its page. A reader checks one passage after another without leaving the
+  Bibliography. The link carries `data-peek="passage"`. "Listed in" still leads to the page's reference list.
+- **Later:** cross-references between chapters ("see para. 12") and notes that point elsewhere, when the new
+  chapters bring them. Search results could show their paragraph first, but search already has its × back to the
+  reader's place; left unless readers ask.
 - **Considered and left** (2026-11-28): the names in a page's note, to Contributors (that section lists names
   only, so there is nothing to check); the citation popup's "Go to the reference list" (the popup already shows the
   reference, with Copy citation); the version notice, to Citations and versions (wait until the notice is seen in

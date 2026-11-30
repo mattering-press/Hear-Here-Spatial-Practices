@@ -241,9 +241,9 @@
     var name = section.querySelector('.how-to-cite__style-name');
     if (name) name.textContent = styleName(s);
   }
-  // How to cite, on the About page (about/#how-to-cite) and wherever its section is shown in the peek window (peek.js):
+  // How to cite, on the About page (about/#how-to-cite) and wherever its section is shown in the peek view (peek.js):
   // the book's reference in the reader's style, its Copy citation, and a button that opens the settings at the
-  // citation style. The About page's data has how the book is cited (cited); the peek window hands over that page's.
+  // citation style. The About page's data has how the book is cited (cited); the peek view hands over that page's.
   var books = [];
   var settings = document.getElementById('settings');
   // The settings, opened from a button. In a modal window everything outside it is out of reach, so the panel moves
@@ -328,7 +328,7 @@
       return message;
     }, function (e) { failed(); throw e; });
   };
-  // an item's page, and an item's facts in the peek window (peek.js, which hands over the item page's data): its
+  // an item's page, and an item's facts in the peek view (peek.js, which hands over the item page's data): its
   // "To cite", in the reader's style, with a Copy citation button
   var itemCites = [];
   function wireItem(root, item) {
