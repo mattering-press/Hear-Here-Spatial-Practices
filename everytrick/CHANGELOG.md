@@ -12,6 +12,17 @@ takes on the current design.
 The middle number goes up when something readers see or use changes, the last one for fixes that change nothing a
 reader sees. How to add a version: ‘Versions of the book and of everytrick’ in `DEVELOPMENT.md`.
 
+## 1.34.0
+
+30 November 2026. A recording's item page says where its transcript is (the publisher, 2026-11-30).
+
+- **Transcript**, in the facts of a recording's item page and in the peek view that shows them (an item's number, or
+  its tile in the Collage), after "Appears in": "paras 6–75, on the same page", the numbers a link to the transcript's
+  first paragraph on the page, where the player, Follow text and the timecodes work. Aya Nassar's addendum points to
+  its own paragraphs. A recording without a timed transcript has no such row.
+- page.json lists the paragraphs timed to each recording (`audio[].paragraphs`), and media.json gives each recording
+  its transcript (contract 0.14). Existing paragraph numbers and the book's version stay the same.
+
 ## 1.33.0
 
 30 November 2026. The Collage's items open in the peek view, on previews (the publisher, 2026-11-30).

@@ -716,7 +716,27 @@ Decided by the publisher on 2026-11-28 and 2026-11-30, and built in everytrickin
   peek view, over the Collage (see "Plan: the peek view"); without JavaScript, or with Cmd/Ctrl-click, it leads to the
   item's page. The window's own step in the history closes it on Back, and the Collage keeps its arrangement.
 
-After that, curation of tiles and excerpts.
+Next, in this order (the publisher, 2026-11-30):
+
+1. **Where a recording's transcript is**, on its item page and so in the peek view (everytrickinthebook 1.34.0; see
+   "Plan: podcast player and transcript"). A podcast is one recording item; its transcript stays on its page.
+2. **Audio tiles that play.** An audio tile shows the picture of its page and, with JavaScript, a play button beside
+   its link (a button cannot sit inside a link) with the time so far and the length, like the book's player in its
+   compact form. One recording plays at a time; it plays on through Rearrange and the peek view, which pauses it
+   when it shows the same recording. Choosing a filter loads another page, so the filter links carry the recording and
+   its place, and it carries on there after a moment. Without JavaScript the tile is its link, as now.
+3. **Video tiles with a still.** Watching needs room, so a film does not play in its tile: the peek view is where it
+   plays. A video tile gets a still from its film, a play mark and its length; a click opens the film in the peek view,
+   playing if the players allow it. The build takes a frame from each video file in the repository and fetches the
+   preview picture Vimeo and YouTube give for theirs, once, kept with the site, so that showing the Collage never
+   contacts them. The item pages and the Items get the same stills. No moving previews.
+4. **Quotations as tiles**, once the pull quotes are agreed ("Plan: pull quotes and the margin's lanes", on the branch
+   `margin-quotes`; proposed, not yet decided): each marked quotation is a tile set in large type with its speaker and
+   page, and opens its paragraph in the peek view with the words marked, as the Bibliography's "Cited in" does
+   (`data-peek="passage"`); without JavaScript it leads to the paragraph. The quotations are the Collage's excerpts:
+   editors choose them by marking them in the text.
+
+After that, the rest of the curation of tiles.
 
 ## Plan: stable links, versions and print companions
 
@@ -814,6 +834,11 @@ to listen.
   the build's warnings; 4. captions with the readability check; 5. if editing `.vtt` files by hand proves awkward, a
   timing mode on the preview (`?timing`) to set a paragraph's start while listening. Where the audio is hosted is
   unchanged and still to be decided.
+- **Where the transcript is** (the publisher, 2026-11-30; everytrickinthebook 1.34.0): a recording's item page, and its
+  facts in the peek view, say where its transcript is: "Transcript: paras 6–75, on the same page", the numbers a link
+  to the first paragraph on the page, where the player, Follow text and the timecodes work. The transcript stays
+  written once, on its page; the paragraphs are the ones its cue file times to it (`audio[].paragraphs` in page.json,
+  `transcript` in media.json, contract 0.14). A recording without a cue file has no such row.
 
 ## Plan: margin notes
 

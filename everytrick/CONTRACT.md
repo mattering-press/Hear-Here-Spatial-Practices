@@ -1,4 +1,4 @@
-# Page data, contract 0.13
+# Page data, contract 0.14
 
 The build writes JSON beside the HTML so that other frontends (the collage index, a Tapestry export) can
 read the book without parsing HTML: `publication.json` at the root of each edition, a `page.json` beside every
@@ -54,7 +54,8 @@ publication.json lists those two; its paragraph rule is 0.6's, unchanged. 0.12 (
 thumbnail URL and dimensions to each item in media.json, for views such as Collage. The paragraph rule is unchanged.
 0.13 (everytrickinthebook 1.32.0) adds to each page of publication.json's `readingOrder` its section and its picture,
 so that views such as Collage can group pages and items by section and show every page with a picture. Its paragraph
-rule is 0.6's, unchanged.
+rule is 0.6's, unchanged. 0.14 (everytrickinthebook 1.34.0) adds each recording's transcript: the paragraphs timed to it,
+to its entry in page.json's `audio` and to its item in media.json. Its paragraph rule is 0.6's, unchanged.
 
 ## Editions
 
@@ -78,7 +79,7 @@ depends only on the page's content, as its Markdown view (`index.md`) has it, ne
 stylesheet. Every version is rebuilt with the current toolkit, so a frozen version is numbered by the rule of the
 contract it was frozen under (`contract` in its entry in `versions.json`), and a rule never changes within a contract
 version: changing it would renumber the paragraphs of frozen versions and break every citation of them. The rule
-below is contract 0.6's, which 0.7 through 0.13 kept unchanged: contract 0.4's, which 0.5 kept unchanged, with long descriptions added to the blocks that are
+below is contract 0.6's, which 0.7 through 0.14 kept unchanged: contract 0.4's, which 0.5 kept unchanged, with long descriptions added to the blocks that are
 not numbered (no page of 0.4 or 0.5 had one). Contract 0.3, which numbers version 0.1, differs only for lists (see the
 list item below).
 
@@ -201,8 +202,8 @@ address forwards to `about/`. The addresses used before contract 0.8, `reference
 
 | field | value |
 |---|---|
-| `contract` | `"0.13"`, the version of this format |
-| `paragraphRule` | the contract whose paragraph rule numbered this edition: `"0.13"` for the latest text, the `contract` of its entry in `versions.json` for a frozen version (`"0.3"` for version 0.1) |
+| `contract` | `"0.14"`, the version of this format |
+| `paragraphRule` | the contract whose paragraph rule numbered this edition: `"0.14"` for the latest text, the `contract` of its entry in `versions.json` for a frozen version (`"0.3"` for version 0.1) |
 | `title`, `subtitle` | from the header of the home page (`README.md`) |
 | `creators` | list of names |
 | `authors` | the book's authors as its citations name them, CSL names: `{ family, given }` (`PUBLICATION` in `build.mjs`); until contract 0.10, `editors` |
@@ -236,7 +237,7 @@ address forwards to `about/`. The addresses used before contract 0.8, `reference
 | `paragraphs` | the numbered paragraphs (see "Paragraph numbers"), `{ id, n, text_hash }` in page order: `id` is the fragment (`"p12"`), `n` the number (12), `text_hash` the hash of its normalised text, the same in every version where the paragraph's text is the same |
 | `items` | the media items on the page (see "Media items"), `{ number, kind, name, url, anchor, after }` in page order: `number` is the item's number (37), or `null` for an item not numbered yet; `kind` is `see`, `listen`, `watch` or `read`; `name` the readable part of its address; `url` its item page, relative to the edition's root (`"see/boulder-font/"`, `"../see/boulder-font/"` in a frozen version); `anchor` the fragment of the item on this page (`"item-37"`, for `url#anchor`); `after` the numbered paragraph before it (`"p76"`), or `null`. An item's credit, rights and source are in `media.json` |
 | `figures` | `{ image, width, height, tiles, alt, caption, description, description_by }`: `image` is 1600 px on the long edge, `width` and `height` are its size, `tiles` is a IIIF `info.json` or `null`; `alt` and `caption` are `""` when missing; `description` is its long description as plain text, its paragraphs separated by a blank line (`"\n\n"`), and `description_by` who wrote it, both `""` when it has none (see "Long descriptions") |
-| `audio` | `{ url, title }`; `url` is the MP3 on GitHub, which supports range requests |
+| `audio` | `{ url, title, paragraphs }`; `url` is the MP3 on GitHub, which supports range requests; `paragraphs` its transcript, the ids of the paragraphs timed to it by its cue file, in order (`["p9", "p10" …]`), `[]` when it has none (since contract 0.14) |
 | `video` | `{ url, title, kind }`; `kind` is `youtube`, `vimeo`, `file` (a video file in the site) or `embed` (any other embedded page, such as the Internet Archive or the BBC); `url` is the address given in the Markdown. A document whose pages the build shows (see "Documents") is not listed: `items` has it, with `kind` `read` |
 | `links` | links in the page's text (not its menu or footer) to other pages, as `{ id, url, text }`, each target once, in order of first appearance; citation links are not included |
 | `references` | works from the book's bibliography (`references/bibliography.json`) that the page cites or lists, as `{ key, html, url, citations }`: first those cited, in order of first citation, then the rest of the page's typed reference list. `key` is the entry's id in the bibliography (`hall2001`); `html` is the reference formatted in the house style, as an HTML fragment (`<em>`, `<span>`, `<a>`); `url` is the entry in this page's typed reference list if the list has it (`essays/introduction/#ref-hall2001`), otherwise the work's entry on the edition's Bibliography and items (`about/bibliography-and-items/#hall2001`); `citations` are the ids of the citation links in this page's text that point to it (`cite-hall2001-1`), `[]` when the page only lists it |
@@ -391,7 +392,7 @@ At the root of the site, every media item, for other frontends. Its URLs are rel
 |---|---|
 | `contract`, `everytrickinthebook` | as in publication.json |
 | `title`, `url` | the book's title, and where the site is published |
-| `items` | every item, the numbered ones by number, then the new ones in order of first appearance: `{ number, kind, name, source, since, credit, rights, rights_label, rights_note, cite_as, title, url, short, caption, thumb, width, height, former_names, former_sources, stored, served, first_published, last_changed, pages, document, appearances }` |
+| `items` | every item, the numbered ones by number, then the new ones in order of first appearance: `{ number, kind, name, source, since, credit, rights, rights_label, rights_note, cite_as, title, url, short, caption, thumb, width, height, transcript, former_names, former_sources, stored, served, first_published, last_changed, pages, document, appearances }` |
 
 - `number`, `kind`, `name`, `source`, `since`, `credit`, `rights`, `rights_note`, `cite_as`, `title`, `former_names`,
   `former_sources`: as in the register (`number` and `since` are `null` for a new item, `credit`, `rights`,
@@ -403,6 +404,11 @@ At the root of the site, every media item, for other frontends. Its URLs are rel
   text
 - `thumb`, `width`, `height`: the thumbnail's URL relative to the site's root and its pixel dimensions. These
   describe the small image or poster the build already has for the item. All three are `null` when it has no thumbnail.
+- `transcript`: a recording's transcript in the latest text, `{ page, url, paragraphs }`: the page's id
+  (`"essays/aya_nassar.md"`), the address of its first paragraph relative to the site's root
+  (`"essays/aya_nassar/#p9"`), and the ids of the paragraphs timed to the recording, as in page.json's `audio`. `null`
+  for an item that is not a recording or has no timed transcript. The item's page says where it is ("Transcript").
+  Since contract 0.14.
 - `stored`, `served`: where it is kept and where readers' browsers get it from, for people: `"this repository"`,
   `"Internet Archive"`, `"YouTube"` …; `"our own site"`, `"GitHub, as a raw file"`, `"archive.org"` … (a zine copied from
   archive.org is stored on the Internet Archive and served from our own site)
