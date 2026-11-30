@@ -36,7 +36,7 @@ function thumb(it, root, attrs = '') {
     return `<a class="media-entry__thumb" href="${href(root, it.url)}" tabindex="-1" aria-hidden="true"><img src="${href(root, it.thumb.url)}" width="${it.thumb.width}" height="${it.thumb.height}" alt="" loading="lazy" decoding="async"></a>`;
   }
   const icon = { listen: '♪', watch: '▶', read: '▤', see: '◻' }[it.kind];
-  const note = it.kind === 'listen' && it.duration ? clock(it.duration) : it.kind === 'read' ? it.docType : it.kind;
+  const note = (it.kind === 'listen' || it.kind === 'watch') && it.duration ? clock(it.duration) : it.kind === 'read' ? it.docType : it.kind;
   return `<span class="media-entry__thumb media-entry__box" aria-hidden="true"${attrs}><span class="media-entry__icon">${icon}</span><span>${esc(note)}</span></span>`;
 }
 

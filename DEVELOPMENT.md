@@ -209,6 +209,7 @@ What is in `everytrick/`:
 - `scripts/to-citation-keys.mjs`: for the switch, shows how the plain-text citations would become Pandoc citations
 - `scripts/align.mjs`: times a podcast transcript's paragraphs against its recordings with whisper.cpp, on the editor's computer, and writes the cue files and a report (see "Plan: podcast player and transcript")
 - `scripts/number-media.mjs` (`npm run number-media -- <version>`): numbers the media items of a frozen version that have no number yet, in its reading order, and writes the register (see "Freezing a version for review or release")
+- `scripts/fetch-stills.mjs` (`npm run fetch-stills`): fetches once, on the editor's computer, a still of every film on Vimeo, YouTube or archive.org, with its length where the site gives it, into `media/stills/` (`stills.json` says where each came from); the build shows them for the films (see "Plan: Collage beta")
 - `scripts/fetch-zine.mjs` (`npm run fetch-zine -- <identifier>`): copies a zine's page images from archive.org into `media/zines/<identifier>/`, once, on the editor's computer (see "Documents and zines")
 - `template.html`: the HTML around every page. It links the stylesheet and scripts with `?v=` and a hash of their contents, so that browsers fetch them again after every change instead of keeping an old copy
 - `assets/`: `site.css` (colours, fonts and spacing are set at its top), `search.js` (the search page; see "Plan: search"), `place.js` (keeps the reader's place for the search page's ×), `zoom.js` (the pictures' Zoom buttons, the zoom viewer and the pause button of animations, and the documents' Open buttons and their viewer, in a dialog or on the document's own page; see "Plan: image display and the zoom viewer" and "Documents and zines"), `player.js` (the podcast player and its docked bar; see "Plan: podcast player and transcript"), `citations.js` (the citations' popups), `copy.js` (copying for the scripts below: the reader's citation settings, the clipboard and the status line), `cite.js` (Copy quote, Cite, How to cite in the reader's style, the media items' citations and the popups' Copy buttons; see "Plan: copying citations"), `paragraphs.js` (copies a paragraph's link; points the version notice at the passage being read), `margins.js` (sets margin notes in the margin on wide screens), `media-index.js` (the Media Index's filters, and the editing view's fields, checks and change sheet), `menu.js` (the header's menu button, and the back matter's entry and its list), `references.js` (the References page's Copy buttons and their menu), `peek.js` (the peek view, which shows a section of another page over the page being read; see "Plan: the peek view")
@@ -731,11 +732,17 @@ Next, in this order (the publisher, 2026-11-30):
    start sound by itself (Chrome usually does, Safari and Firefox often not), and otherwise waits in the bar for one
    press. Coming back to the Collage later in the visit, it waits in the bar. Without JavaScript the tile is its link,
    as before. The file and the length are `file` and `duration` in media.json (contract 0.15).
-3. **Video tiles with a still.** Watching needs room, so a film does not play in its tile: the peek view is where it
-   plays. A video tile gets a still from its film, a play mark and its length; a click opens the film in the peek view,
-   playing if the players allow it. The build takes a frame from each video file in the repository and fetches the
-   preview picture Vimeo and YouTube give for theirs, once, kept with the site, so that showing the Collage never
-   contacts them. The item pages and the Items get the same stills. No moving previews.
+3. **Video tiles with a still** (everytrickinthebook 1.36.0). Watching needs room, so a film does not play in its
+   tile: the peek view is where it plays. A video tile has a still of its film, and on it a play mark and its length;
+   a click opens the film in the peek view and starts it (the reader has just clicked, so the players are allowed to;
+   `data-peek-play`). The stills are fetched once, not by the build: `npm run fetch-stills` takes the preview picture
+   Vimeo and YouTube give, and for archive.org a frame of the film itself a tenth of the way in (archive.org's own
+   thumbnails are too small), into `media/stills/`, kept in the repository like any other media, so that neither the
+   build nor readers' browsers ask those sites for them. The build makes their 800 px copies and matches them to the
+   films by address. The Items show the same stills, and the lengths. A film on another site that gives no picture
+   (the BBC's) has none; a video file in the repository keeps its poster. To choose another frame of an archive.org
+   film, run the script with `--at=<seconds>` and the film's name; a Vimeo film's picture is chosen on Vimeo. No moving
+   previews. Two stills are copies of pictures from films the book does not own (E20 in `EDITORIAL.md`).
 4. **Quotations as tiles**, once the pull quotes are agreed ("Plan: pull quotes and the margin's lanes", on the branch
    `margin-quotes`; proposed, not yet decided): each marked quotation is a tile set in large type with its speaker and
    page, and opens its paragraph in the peek view with the words marked, as the Bibliography's "Cited in" does

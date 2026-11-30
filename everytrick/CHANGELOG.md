@@ -12,6 +12,19 @@ takes on the current design.
 The middle number goes up when something readers see or use changes, the last one for fixes that change nothing a
 reader sees. How to add a version: ‘Versions of the book and of everytrick’ in `DEVELOPMENT.md`.
 
+## 1.36.0
+
+30 November 2026. Films show a still, and start playing when opened from the Collage (the publisher, 2026-11-30).
+
+- **A still for every film** on Vimeo, YouTube and archive.org: the Collage's video tiles and the Items show it,
+  with the film's length. Stills are fetched once with `npm run fetch-stills` and kept in `media/stills/`, so neither
+  the build nor readers' browsers ask those sites for them. 17 of the 18 films have one; the BBC's gives none.
+- **A video tile** has a play mark and the film's length on its picture. A click opens the film in the peek view and
+  starts it there; a film does not play in its tile, which is too small to watch. Without JavaScript the tile leads to
+  the film's item page, as before.
+- A link marked `data-peek-play` as well as `data-peek="item"` starts the film or recording it opens in the peek view.
+- media.json gives a film its still and its length (contract 0.16).
+
 ## 1.35.0
 
 30 November 2026. Recordings play on their tiles in the Collage, on previews (the publisher, 2026-11-30).
