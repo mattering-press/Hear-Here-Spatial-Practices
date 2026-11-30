@@ -58,10 +58,10 @@ const COLLAGE = { seed: 'hearhere' };
 // authors: the book's authors, as its citations name them, "Family, Given" ("Puwar, N., Hear Here: Spatial Practices";
 // see "Plan: copying citations" in DEVELOPMENT.md). A page names its own in its credits (convert.mjs).
 const PUBLICATION = { creators: ['Nirmal Puwar'], authors: [{ family: 'Puwar', given: 'Nirmal' }], publisher: 'Mattering Press', language: 'en' };
-const CONTRACT = '0.13';  // version of the page.json / publication.json / media.json format, and of the paragraph rule for new text
+const CONTRACT = '0.14';  // version of the page.json / publication.json / media.json format, and of the paragraph rule for new text
 // A frozen version keeps the paragraph rule of the contract it was frozen under ("contract" in versions.json). The
 // paragraph rule of contract 0.5 is the rule of 0.4, unchanged; 0.6's adds long descriptions to the blocks not numbered,
-// and 0.7 through 0.13 keep 0.6's.
+// and 0.7 through 0.14 keep 0.6's.
 // everytrickinthebook, the toolkit in this folder. Every footer names it with its version (everytrick/package.json),
 // and links the name to its home and the version to the list of what changed in each version.
 const TOOLKIT_HOME = 'https://everytrick.org/';
@@ -664,6 +664,10 @@ const withoutAccessedEntry = (entry) => entry.split('\n').filter((line) => !/999
 
 // 4c. Stage 2 of every page: HTML from its Markdown view (index.html), its Markdown view's page, and page.json.
 const report = { paragraphs: [], matching: [], citations: [], references: [] };
+// each recording's transcript in the latest text (step 4, from filters/contract.lua), by the recording's path in the
+// repository (media/audio/….mp3): its page and the paragraphs timed to it
+const transcripts = new Map();
+const repoPathOf = (url) => { try { return decodeURIComponent(url.replace(/^https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[^/]+\//, '')); } catch { return url; } };
 // An edition is built after the one its notice points to, whose paragraphs it is matched against.
 for (const edition of editions) edition.paragraphs = new Map();
 for (const edition of [latest, ...(newestRelease ? [newestRelease] : []), ...editions.slice(1).filter((e) => e !== newestRelease)]) {
@@ -792,6 +796,15 @@ for (const edition of [latest, ...(newestRelease ? [newestRelease] : []), ...edi
     report.paragraphs.push({ edition, file: page.file, paragraphs });
     // where each media item is on the page (its anchor, and the paragraph before it), for its item page and the index
     const items = list(data.items);
+    // each recording's transcript in the latest text, by the recording's address, for its item page (itemView)
+    if (edition === latest) {
+      for (const rec of list(data.audio)) {
+        const ids = list(rec.paragraphs);
+        if (!ids.length) continue;
+        const n = (id) => paragraphs.find((p) => p.id === id)?.n;
+        transcripts.set(repoPathOf(rec.url), { file: page.file, title: page.title, link: `${urlOf(page.file)}#${ids[0]}`, paragraphs: ids, first: n(ids[0]), last: n(ids.at(-1)) });
+      }
+    }
     for (const d of items) {
       const it = media.bySource.get(d.source);
       const a = it && it.appearances.find((x) => x.edition.edition === edition && x.file === page.file && !x.anchor);
@@ -819,7 +832,7 @@ for (const edition of [latest, ...(newestRelease ? [newestRelease] : []), ...edi
       items: items.map(({ label, kind, name, url, anchor, after }) => ({ number: label ? Number(label) : null, kind, name, url, anchor, after: after || null })),
       figures: list(data.figures).map(({ image, width, height, tiles, alt, caption, description, description_by }) => ({ image, width, height, tiles, alt, caption,
         description: description || '', description_by: description_by || '' })),
-      audio: list(data.audio).map(({ url, title }) => ({ url, title })),
+      audio: list(data.audio).map(({ url, title, paragraphs: timed }) => ({ url, title, paragraphs: list(timed) })),
       video: list(data.video).map(({ url, title, kind }) => ({ url, title, kind })),
       links: list(data.links).map(({ id, url, text }) => ({ id, url: url || './', text })),
       references: list(data.references).map(({ key, html, url, citations }) => ({ key, html, url, citations: list(citations) })),
@@ -1077,6 +1090,7 @@ const mediaReport = { pages: 0, short: 0, forwards: 0 };
       alsoIn: frozenWith.filter((e) => !(first && first.edition === e)).map((e) => ({ label: e.version.label, places: apps.filter((a) => a.edition === e) })),
       sinceLabel: since ? since.version.label : it.since ? `Version ${it.since}` : '', sinceUrl: since ? since.dir : null,
       stored: storedAt(it, doc?.copy), served: servedFrom(it, doc?.copy), thumb, files, duration, docType, doc,
+      transcript: it.kind === 'listen' ? transcripts.get(source) || null : null,
       block: first?.found.block || null, blockPage: first?.file || 'README.md',
     };
   };
@@ -1205,6 +1219,7 @@ ${media}
       former_names: it.formerNames, former_sources: it.formerSources,
       stored: it.stored.label, served: it.served.label, first_published: it.firstPublished || null, last_changed: it.lastChanged || null,
       pages: it.doc ? it.doc.pages.length : null, document: it.doc ? it.doc.json : null,
+      transcript: it.transcript ? { page: it.transcript.file, url: it.transcript.link, paragraphs: it.transcript.paragraphs } : null,
       appearances: it.apps.map((a) => ({ edition: a.edition.version.id, page: a.file, url: /^#|^$/.test(a.link) ? `./${a.link}` : a.link, anchor: a.anchor || null,
         after: a.after || null, caption: a.caption, alt: a.alt, description: a.found.description_text || '', description_by: a.found.description_by || '' })),
     })),

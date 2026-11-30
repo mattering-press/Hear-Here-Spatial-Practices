@@ -56,6 +56,17 @@ function Pandoc(doc)
     end,
   }
   for _, it in ipairs(recorded) do if not done[it.anchor] then data.items[#data.items + 1] = it end end
+  -- Each recording's transcript: the numbered paragraphs that cues.lua timed to its player (data-cue-for), in order, so
+  -- that the recording's item page can say where its transcript is. A recording without a cue file has none.
+  local timed = {}
+  doc.blocks:walk { Div = function(div)
+    local player = div.classes:includes('para') and div.attributes['data-cue-for']
+    if player then
+      timed[player] = timed[player] or {}
+      timed[player][#timed[player] + 1] = div.identifier
+    end
+  end }
+  for _, rec in ipairs(data.audio) do rec.paragraphs = (rec.element and timed[rec.element]) or {} end
   -- Where each citation link is, for the References page ("Introduction, para. 12"): the numbered paragraph that holds
   -- it (para: "p12"); for one outside the numbered paragraphs, the margin note it is in (note: "n3"), if any, and the
   -- numbered paragraph before it (after: "p11"). Paragraphs never hold one another, so a paragraph's citations are

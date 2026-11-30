@@ -124,6 +124,13 @@ export function itemFacts(it, { root, siteUrl }) {
   if (it.rights || it.rightsNote) row('Rights', rightsHtml(it, { note: true }));
   if (it.citeAs) row('Source', esc(it.citeAs));
   row('Appears in', places(it, root, { after: true }));
+  // a recording's transcript: the paragraphs of its page that are timed to it (filters/cues.lua)
+  if (it.transcript) {
+    // on the page the recording appears on (as it always is): "paras 6–75, on the same page", the numbers the link
+    const t = it.transcript, span = t.first === t.last ? `para. ${t.first}` : `paras ${t.first}–${t.last}`;
+    const same = it.shown.some((a) => !a.frozen && a.file === t.file);
+    row('Transcript', same ? `<a href="${href(root, t.link)}">${span}</a>, on the same page` : `<a href="${href(root, t.link)}">${esc(t.title)}</a>, ${span}`);
+  }
   row('To cite', it.cite ? itemCite(it) : it.label ? `item ${it.label}, ${esc(siteUrl + it.short)}` : `${esc(siteUrl + it.url)} (until it has its number)`);
   if (it.alsoIn.length) moreRow('Also in', it.alsoIn.map((v) => `${esc(v.label)}: ${v.places.map((a) => `<a href="${href(root, a.link)}">${esc(a.pageTitle)}</a>`).join(', ')}`).join('; '));
   moreRow('Since', since(it, root, true));
