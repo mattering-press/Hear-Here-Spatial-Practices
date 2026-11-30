@@ -41,18 +41,28 @@ export function collageModel(publication, media) {
       id: p.url || './', url: p.url, title: p.title, material: 'pages', sections: pageSections(p.id),
       thumb: p.thumb, width: p.width, height: p.height,
     })),
-    // an item's title, or its caption, or else the title of the first page it is on (a podcast's recording)
-    ...media.items.map((it) => ({
-      id: it.url, url: it.url,
-      title: it.title || it.caption || pages.find((p) => p.id === it.appearances.find((a) => a.edition === 'latest')?.page)?.title || it.name,
-      material: (MATERIALS.find((m) => m.from === it.kind) || MATERIALS[1]).id,
-      sections: [...new Set(it.appearances.filter((a) => a.edition === 'latest').flatMap((a) => pageSections(a.page)))],
-      thumb: it.thumb, width: it.width, height: it.height,
-    })),
+    // an item's title, or its caption, or else the title of the first page it is on (a podcast's recording). A
+    // recording has no picture of its own: it shows the picture of the page it is on, and can be played on its tile.
+    ...media.items.map((it) => {
+      const page = pages.find((p) => p.id === it.appearances.find((a) => a.edition === 'latest')?.page);
+      const borrowed = !it.thumb && it.kind === 'listen' && page?.thumb ? page : null;
+      return {
+        id: it.url, url: it.url, title: it.title || it.caption || page?.title || it.name,
+        material: (MATERIALS.find((m) => m.from === it.kind) || MATERIALS[1]).id,
+        sections: [...new Set(it.appearances.filter((a) => a.edition === 'latest').flatMap((a) => pageSections(a.page)))],
+        thumb: borrowed ? borrowed.thumb : it.thumb, width: (borrowed || it).width, height: (borrowed || it).height,
+        play: it.kind === 'listen' && it.file ? { file: it.file, duration: it.duration } : null,
+      };
+    }),
   ];
   return { tiles, sections };
 }
 
+// a length for people: 37:57, 1:02:05
+export const clock = (seconds) => {
+  const s = Math.round(seconds), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`;
+};
 const matches = (tile, section, material) => (!section || tile.sections.includes(section)) && (!material || tile.material === material);
 const pathOf = (section, material) => [section, material].filter(Boolean).map((x) => `${x}/`).join('');
 
@@ -61,7 +71,9 @@ function tileHtml(tile, root) {
   const image = tile.thumb ? `<img src="${esc(root + tile.thumb)}" width="${tile.width}" height="${tile.height}" alt="" loading="lazy" decoding="async">` : '';
   // an item opens in the peek view (assets/peek.js), over the Collage; a page is opened itself
   const peek = tile.material === 'pages' ? '' : ' data-peek="item"';
-  return `<li data-id="${esc(tile.id)}"><a class="collage__tile${tile.thumb ? '' : ' collage__tile--words'}" href="${esc(root + tile.url)}"${peek}>${image}<span class="collage__words"><span class="collage__kind">${esc(kind)}</span><span class="collage__title">${esc(tile.title)}</span></span></a></li>`;
+  // a recording: a play button beside the link (not inside it), shown by assets/collage.js; without JavaScript, none
+  const play = tile.play ? `<button class="collage__play" type="button" hidden data-file="${esc(tile.play.file)}" data-duration="${tile.play.duration ?? ''}" data-title="${esc(tile.title)}" data-item="${esc(root + tile.url)}" aria-label="Play: ${esc(tile.title)}"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path class="collage__play-icon" d="M4.5 2.75v10.5l8.5-5.25z"/></svg><span class="collage__play-time">${tile.play.duration ? clock(tile.play.duration) : ''}</span></button>` : '';
+  return `<li data-id="${esc(tile.id)}"${tile.play ? ' class="collage__item--plays"' : ''}><a class="collage__tile${tile.thumb ? '' : ' collage__tile--words'}" href="${esc(root + tile.url)}"${peek}>${image}<span class="collage__words"><span class="collage__kind">${esc(kind)}</span><span class="collage__title">${esc(tile.title)}</span></span></a>${play}</li>`;
 }
 
 // Every view of the Collage: { path, title, html }, path relative to collage/ ('' for collage/ itself). arrange is

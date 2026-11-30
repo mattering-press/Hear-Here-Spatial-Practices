@@ -720,11 +720,17 @@ Next, in this order (the publisher, 2026-11-30):
 
 1. **Where a recording's transcript is**, on its item page and so in the peek view (everytrickinthebook 1.34.0; see
    "Plan: podcast player and transcript"). A podcast is one recording item; its transcript stays on its page.
-2. **Audio tiles that play.** An audio tile shows the picture of its page and, with JavaScript, a play button beside
-   its link (a button cannot sit inside a link) with the time so far and the length, like the book's player in its
-   compact form. One recording plays at a time; it plays on through Rearrange and the peek view, which pauses it
-   when it shows the same recording. Choosing a filter loads another page, so the filter links carry the recording and
-   its place, and it carries on there after a moment. Without JavaScript the tile is its link, as now.
+2. **Audio tiles that play** (everytrickinthebook 1.35.0). An audio tile shows the picture of its page and, with
+   JavaScript, a play button beside its link (a button cannot sit inside a link), in its lower corner, with the length,
+   or the time so far and the length while it is the one playing. A "Now playing" bar at the foot of the window holds
+   the recording while it plays or is paused: play or pause, its title (a link to its item page), the time, and × to
+   stop; it is also where the recording waits when its tile is not among the next filter's tiles. One recording plays
+   at a time, and it pauses when any other player on the page starts (in the peek view, for one). It plays on through
+   Rearrange and the peek view. Choosing a filter loads another page: the recording and its place are kept for the
+   visit (sessionStorage), and the next Collage page carries on from the same moment where the browser lets a page
+   start sound by itself (Chrome usually does, Safari and Firefox often not), and otherwise waits in the bar for one
+   press. Coming back to the Collage later in the visit, it waits in the bar. Without JavaScript the tile is its link,
+   as before. The file and the length are `file` and `duration` in media.json (contract 0.15).
 3. **Video tiles with a still.** Watching needs room, so a film does not play in its tile: the peek view is where it
    plays. A video tile gets a still from its film, a play mark and its length; a click opens the film in the peek view,
    playing if the players allow it. The build takes a frame from each video file in the repository and fetches the

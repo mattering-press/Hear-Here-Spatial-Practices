@@ -12,6 +12,22 @@ takes on the current design.
 The middle number goes up when something readers see or use changes, the last one for fixes that change nothing a
 reader sees. How to add a version: ‘Versions of the book and of everytrick’ in `DEVELOPMENT.md`.
 
+## 1.35.0
+
+30 November 2026. Recordings play on their tiles in the Collage, on previews (the publisher, 2026-11-30).
+
+- **An audio tile** shows the picture of the page its recording is on, and a play button with the recording's
+  length in its lower corner. The button plays the recording there, without opening it; the rest of the tile opens
+  the item in the peek view, as before.
+- **Now playing:** while a recording plays or is paused, a bar at the foot of the window shows it: play or pause, its
+  title (a link to its item page), the time and its length, and × to stop. One recording plays at a time, and it
+  pauses when any other player on the page starts, such as the one in the peek view.
+- **Across the Collage:** a recording plays on through Rearrange and the peek view. A filter loads another page; there
+  the recording carries on from the same moment where the browser lets a page start sound by itself, and otherwise
+  waits in the bar for one press.
+- Without JavaScript the tile is a link to the item's page, which has the player, as before.
+- media.json gives each item the file a view can play and a recording's length (contract 0.15).
+
 ## 1.34.0
 
 30 November 2026. A recording's item page says where its transcript is (the publisher, 2026-11-30).
