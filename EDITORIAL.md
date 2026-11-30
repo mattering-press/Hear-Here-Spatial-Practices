@@ -66,6 +66,7 @@ For the publisher (Mattering Press).
 | E15 | The press's thanks in the Colophon ("We would like to thank" is unfinished) and the author's Acknowledgements | `about.md`, `about/acknowledgements.md` | Not shown |
 | E16 | The book's title on the press's catalogue page, "Here Here: Spatial Practices", and its link to the new address | matteringpress.org/books/herehere | As it is |
 | E17 | When to freeze the review version for the second peer review (`v0.9-review2`) | `versions.json` | Not frozen |
+| E20 | Stills of films the book embeds but does not own, kept as copies to show those films in the Collage and the Items: Family Talk with Monica Brown and the Barbara Walker video, both on YouTube (`media/stills/`). Keep them, or show those two without a picture? | `media/stills/family-talk.jpg`, `media/stills/barbara-walker-video.jpg` | Kept |
 
 ## Bundle E: the Collage
 

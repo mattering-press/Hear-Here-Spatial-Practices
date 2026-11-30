@@ -7,7 +7,8 @@
 //    leads to the item's page, and the window shows that page's facts, #facts, not the picture again), or, with
 //    data-peek="passage", the passage that holds it (the Bibliography's "Cited in": the paragraph that cites a work,
 //    with the citation marked, and "para. 2" in the window's head), or, with data-peek="item", the whole of an item's
-//    page: the item (its picture, player, film or pages) and its facts (a tile of the Collage). If that is a heading, it is the heading and everything after
+//    page: the item (its picture, player, film or pages) and its facts (a tile of the Collage); with data-peek-play as
+//    well, its film or recording starts playing in the window (the reader has just clicked, so browsers allow it). If that is a heading, it is the heading and everything after
 //    it, up to the next heading of the same level or a higher one; otherwise the element alone.
 //  * The window is a <dialog>, opened as a modal: Esc, the × and a click beside the window close it, and so does the
 //    browser's Back (the window adds a step to the history, which matters most on a phone, where it fills the screen).
@@ -104,7 +105,7 @@
   });
 
   var textOf = function (el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; };
-  function show(url, doc, section) {
+  function show(url, doc, section, play) {
     var nodes = section.nodes;
     if (!dialog) make();
     dialog.classList.toggle('peek--item', !!section.whole);
@@ -130,6 +131,20 @@
       el.removeAttribute('aria-describedby');
       el.removeAttribute('data-popover');
     });
+    // a film or recording to start: an embedded player is asked to play (and allowed to), a video or audio element plays
+    if (play) {
+      [].forEach.call(body.querySelectorAll('iframe[src]'), function (f) {
+        try {
+          var u = new URL(f.getAttribute('src'));
+          u.searchParams.set('autoplay', '1');
+          f.setAttribute('allow', ((f.getAttribute('allow') || '') + '; autoplay').replace(/^; /, ''));
+          f.removeAttribute('loading');
+          f.setAttribute('src', u.href);
+        } catch (e) { /* left as it is */ }
+      });
+      var media = body.querySelector('video, audio');
+      if (media) media.setAttribute('autoplay', '');
+    }
     // an item's picture leads to the item's page, where it can be zoomed, rather than to the largest file
     if (section.whole) [].forEach.call(body.querySelectorAll('a.figure-picture'), function (a) { a.href = url.href; });
     var name = [textOf(doc.querySelector('.page-section')), textOf(doc.querySelector('.page-title')) || doc.title].filter(Boolean).join(' · ');
@@ -159,7 +174,7 @@
   [].forEach.call(links, function (link) {
     var url;
     try { url = new URL(link.href, location.href); } catch (e) { return; }
-    var kind = link.getAttribute('data-peek'), passage = kind === 'passage', whole = kind === 'item';
+    var kind = link.getAttribute('data-peek'), passage = kind === 'passage', whole = kind === 'item', play = link.hasAttribute('data-peek-play');
     var id = whole ? 'main' : (!passage && kind) || decodeURIComponent(url.hash.slice(1));
     // a section of another page of this site; on its own page the link is an ordinary one
     if (!id || url.origin !== location.origin || pageOf(url) === pageOf(new URL(location.href))) return;
@@ -173,7 +188,7 @@
       load(url).then(function (doc) {
         var section = sectionOf(doc, id, passage, whole);
         if (!section) throw new Error('no section ' + id);
-        show(url, doc, section);
+        show(url, doc, section, play);
       }).catch(function () { location.href = url.href; });
     });
   });

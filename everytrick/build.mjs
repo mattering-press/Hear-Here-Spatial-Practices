@@ -58,10 +58,10 @@ const COLLAGE = { seed: 'hearhere' };
 // authors: the book's authors, as its citations name them, "Family, Given" ("Puwar, N., Hear Here: Spatial Practices";
 // see "Plan: copying citations" in DEVELOPMENT.md). A page names its own in its credits (convert.mjs).
 const PUBLICATION = { creators: ['Nirmal Puwar'], authors: [{ family: 'Puwar', given: 'Nirmal' }], publisher: 'Mattering Press', language: 'en' };
-const CONTRACT = '0.15';  // version of the page.json / publication.json / media.json format, and of the paragraph rule for new text
+const CONTRACT = '0.16';  // version of the page.json / publication.json / media.json format, and of the paragraph rule for new text
 // A frozen version keeps the paragraph rule of the contract it was frozen under ("contract" in versions.json). The
 // paragraph rule of contract 0.5 is the rule of 0.4, unchanged; 0.6's adds long descriptions to the blocks not numbered,
-// and 0.7 through 0.15 keep 0.6's.
+// and 0.7 through 0.16 keep 0.6's.
 // everytrickinthebook, the toolkit in this folder. Every footer names it with its version (everytrick/package.json),
 // and links the name to its home and the version to the list of what changed in each version.
 const TOOLKIT_HOME = 'https://everytrick.org/';
@@ -274,6 +274,14 @@ const sourceOf = (edition, path) => {
   return edition.take(path);
 };
 const jobs = editions.flatMap((edition) => edition.pages.flatMap((page) => page.images.map((job) => ({ ...job, root: sourceOf(edition, job.src) }))));
+// The films' stills (scripts/fetch-stills.mjs; media/stills/stills.json), by the film's address: each film's picture,
+// 800 px wide like a video's poster, and its length where its site gives one.
+const STILLS = (() => {
+  const file = join(REPO_ROOT, 'media', 'stills', 'stills.json');
+  const entries = existsSync(file) ? Object.values(JSON.parse(readFileSync(file, 'utf8'))) : [];
+  return new Map(entries.filter((e) => e.source && e.file && existsSync(join(REPO_ROOT, e.file))).map((e) => [e.source, e]));
+})();
+for (const still of STILLS.values()) jobs.push({ src: still.file, role: 'poster', rotation: 0, file: 'media/stills/stills.json', root: REPO_ROOT });
 // Every header picture also at a card's size, 800 px wide: a page's picture in publication.json when no card leads to it.
 for (const edition of editions) for (const page of edition.pages) {
   if (page.header.image) jobs.push({ src: page.header.image, role: 'card', rotation: 0, file: page.file, root: sourceOf(edition, page.header.image) });
@@ -1074,6 +1082,11 @@ const mediaReport = { pages: 0, short: 0, forwards: 0 };
       }
       docType = source.split('.').pop().toUpperCase();
     } else {
+      // a film on another site: the still fetched for it, and its length
+      const still = it.kind === 'watch' && [source, it.source, ...it.formerSources].map((s) => STILLS.get(s)).find(Boolean);
+      const picture = still && image('poster', still.file, 0);
+      if (picture) thumb = { url: picture.url, width: picture.width, height: picture.height };
+      if (still?.duration) duration = still.duration;
       const where = storedAt(it);
       files = [{ label: `On ${where.id === 'archive' ? 'archive.org' : where.id === 'bbc' ? 'the BBC’s site' : where.label}`, url: it.source, external: true }];
       docType = 'document';

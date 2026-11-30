@@ -1,6 +1,6 @@
 {
   "name": "everytrickinthebook",
-  "version": "1.35.0",
+  "version": "1.36.0",
   "license": "AGPL-3.0-or-later",
   "private": true,
   "type": "module",
@@ -9,6 +9,7 @@
     "build": "node build.mjs",
     "build:preview": "node build.mjs --preview",
     "check": "node check.mjs",
+    "fetch-stills": "node scripts/fetch-stills.mjs",
     "fetch-zine": "node scripts/fetch-zine.mjs",
     "number-media": "node scripts/number-media.mjs",
     "serve": "node serve.mjs",
