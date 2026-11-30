@@ -195,6 +195,7 @@ What is in `everytrick/`:
 - `register.mjs`: reads and writes the media register (`media/register.csv`), matches every item on the pages to its line, drafts names for new items, names each item's rights ("In Copyright") and makes the build's checks of the register (see "The media register")
 - `documents.mjs`: where a document's pages come from (a PDF of the repository, rendered with poppler, or a zine copied into `media/zines/`), and the text of a PDF, page by page (see "Documents and zines")
 - `media-pages.mjs`: the HTML of the item pages' facts, a document's text and download on its page, the Media Index, its editing view and the pages that forward short and former addresses
+- `views/collage.mjs`: the Collage's pages, on previews only, made from publication.json and media.json alone; `assets/collage.js` arranges its tiles by seed in readers' browsers, and the build uses its ordering function too (see "Plan: Collage beta")
 - `filters/`: Lua filters, one job each. `items.lua` and `to-markdown.lua` are stage 1 (`items` lists the page's media items for the register; `to-markdown` writes the Markdown view); `figures`, `embeds` (players, videos, embeds, and documents: a cover on an essay page, the row of pages on the document's own page), `cards`, `transcript`, `links`, `citations`, `paragraphs`, `cues` (marks transcript paragraphs with their times from a recording's cue file), `margins` and `contract` are stage 2 (Markdown view to HTML and `page.json`)
 - `citations.mjs`: prepares the bibliography for `filters/citations.lua`, writes the build's report on citations, the
   HTML of the References page, its downloads and the texts of its Copy menus (see "References and citations")
@@ -686,9 +687,35 @@ the site's media items. Its links and images work without JavaScript, and the he
 Both the page and the link are absent from the production build.
 
 `everytrick/views/collage.mjs` renders the publication and media contract data. Items' thumbnail URLs and dimensions
-were added in contract 0.12. Keep future views, such as Tapestry, as separate consumers of that data. The next
-steps are a seeded arrangement that can be shared by URL, filters by section and kind of material, then curation
-of tiles and excerpts. The publisher decides when the Collage is ready to go public.
+were added in contract 0.12, each page's section and picture in contract 0.13. Keep future views, such as Tapestry,
+as separate consumers of that data. The publisher decides when the Collage is ready to go public.
+
+Decided by the publisher on 2026-11-28 and 2026-11-30, and built in everytrickinthebook 1.32.0:
+
+- **The house arrangement.** Without a seed in the address the tiles are in the order of a house seed, `COLLAGE` in
+  `everytrick/build.mjs`, not in reading order, so the first view already looks like a collage, with or without
+  JavaScript. To choose another, rearrange on a preview until an arrangement is right and copy its seed.
+- **Seeds.** Every tile's place comes from a hash of the seed and the tile's address, so the same seed gives the same
+  order, and a new tile slots in without reshuffling the rest. "Rearrange" puts a new seed in the address
+  (`?seed=k3x9q2`) with a step in the history; Back, Forward and reloading keep it. An arrangement stays the same only
+  while the working copy's tiles do. The build orders the tiles with the browser's own function, loaded from
+  `everytrick/assets/collage.js`, so the two always agree.
+- **Filters are pages.** A static host ignores what follows `?`, so a filter held there would silently show
+  everything without JavaScript. The build writes a page for each section, each kind of material and each pair that
+  has tiles: `collage/podcasts/`, `collage/audio/`, `collage/podcasts/audio/`. The filters are plain links; with
+  JavaScript they carry the seed. They load their page rather than filtering in place: changing the address to a
+  folder at another depth without loading it would break every relative link on the page.
+- **Sections** are the build's: the page whose cards lead to a page (Podcasts, Events, Experimental index), with the
+  section's own page in it and each item in the sections of the pages it is on. Conversations will be one once it has
+  its conversations, each reached by a card. Themed routes, like the first prototype's Rock or Glass Chapel, wait for
+  an editorial decision (E18 in `EDITORIAL.md`).
+- **Pages lead to the page.** A page's tile opens the page itself; the Collage switch in the header of every page
+  leads back to the view of the Collage the reader last had (filters and seed, kept for the visit in
+  `sessionStorage`), and so does the browser's Back.
+- **Items open in the peek view** (next): an item's tile will show the item and its facts in the peek view, over the
+  Collage, as the items' numbers do; without JavaScript it leads to the item's page.
+
+After that, curation of tiles and excerpts.
 
 ## Plan: stable links, versions and print companions
 

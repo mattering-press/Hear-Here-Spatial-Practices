@@ -1,18 +1,106 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later. Part of everytrickinthebook, https://everytrick.org/. Copyright © 2026 Studio Julien McHardy (SJMcH) and the everytrickinthebook contributors. See NOTICE.md.
+// The Collage (on previews only; "Plan: Collage beta" in DEVELOPMENT.md): tiles for the book's pages and its media items,
+// made only from the data the build publishes, publication.json and media.json (CONTRACT.md), as any other frontend
+// could make them. Every filtered view is a page of its own, so that its address works without JavaScript:
+//   collage/                      everything
+//   collage/<section>/            one section (podcasts/, events/ …)
+//   collage/<material>/           one kind of material (pages/, images/, audio/, video/, documents/)
+//   collage/<section>/<material>/ both
+// A combination with no tiles has no page, and its filter is shown but not a link. The tiles of every page are in the
+// order of the house seed; assets/collage.js rearranges them by the seed in the address (?seed=…).
 import { esc } from '../media-pages.mjs';
 
-const kinds = { see: 'Image', listen: 'Audio', watch: 'Video', read: 'Document' };
+export const MATERIALS = [
+  { id: 'pages', label: 'Pages', kind: 'Page' },
+  { id: 'images', label: 'Images', kind: 'Image', from: 'see' },
+  { id: 'audio', label: 'Audio', kind: 'Audio', from: 'listen' },
+  { id: 'video', label: 'Video', kind: 'Video', from: 'watch' },
+  { id: 'documents', label: 'Documents', kind: 'Document', from: 'read' },
+];
+const slug = (text) => text.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-function tile({ url, title, kind, thumb, width, height }, root) {
-  const image = thumb ? `<img src="${esc(root + thumb)}" width="${width}" height="${height}" alt="" loading="lazy" decoding="async">` : '';
-  return `<li><a class="collage__tile" href="${esc(root + url)}">${image}<span class="collage__words"><span class="collage__kind">${esc(kind)}</span><span class="collage__title">${esc(title)}</span></span></a></li>`;
+// The tiles and the filters, from the two files' data. A page's section is the page whose cards lead to it
+// (readingOrder's `section`); a section's own page is in it too, and an item is in the sections of the pages it
+// appears on in the latest text.
+export function collageModel(publication, media) {
+  const pages = publication.readingOrder;
+  const sectionIds = [...new Set(pages.map((p) => p.section).filter(Boolean))];
+  const sections = sectionIds.map((id) => {
+    const page = pages.find((p) => p.id === id);
+    return { id: slug(page.title), label: page.title, page: id };
+  });
+  const clash = sections.find((s, i) => !s.id || MATERIALS.some((m) => m.id === s.id) || sections.findIndex((t) => t.id === s.id) !== i);
+  if (clash) throw new Error(`the Collage cannot give the section "${clash.label}" an address of its own: rename it or change views/collage.mjs`);
+  const sectionOf = new Map(sections.map((s) => [s.page, s.id]));
+  const pageSections = (id) => {
+    const p = pages.find((x) => x.id === id);
+    return [...new Set([sectionOf.get(id), p && sectionOf.get(p.section)].filter(Boolean))];
+  };
+  const tiles = [
+    ...pages.map((p) => ({
+      id: p.url || './', url: p.url, title: p.title, material: 'pages', sections: pageSections(p.id),
+      thumb: p.thumb, width: p.width, height: p.height,
+    })),
+    // an item's title, or its caption, or else the title of the first page it is on (a podcast's recording)
+    ...media.items.map((it) => ({
+      id: it.url, url: it.url,
+      title: it.title || it.caption || pages.find((p) => p.id === it.appearances.find((a) => a.edition === 'latest')?.page)?.title || it.name,
+      material: (MATERIALS.find((m) => m.from === it.kind) || MATERIALS[1]).id,
+      sections: [...new Set(it.appearances.filter((a) => a.edition === 'latest').flatMap((a) => pageSections(a.page)))],
+      thumb: it.thumb, width: it.width, height: it.height,
+    })),
+  ];
+  return { tiles, sections };
 }
 
-// Consume the same publication and media data that the build makes available as JSON.
-export function collageHtml(publication, media, root) {
-  const pages = publication.readingOrder.map((page) => tile({ ...page, kind: 'Page' }, root));
-  const items = media.items.map((item) => tile({
-    ...item, title: item.title || item.caption || item.name, kind: kinds[item.kind] || 'Item',
-  }, root));
-  return `<div class="collage"><ul class="collage__tiles">${[...pages, ...items].join('\n')}</ul></div>`;
+const matches = (tile, section, material) => (!section || tile.sections.includes(section)) && (!material || tile.material === material);
+const pathOf = (section, material) => [section, material].filter(Boolean).map((x) => `${x}/`).join('');
+
+function tileHtml(tile, root) {
+  const kind = MATERIALS.find((m) => m.id === tile.material).kind;
+  const image = tile.thumb ? `<img src="${esc(root + tile.thumb)}" width="${tile.width}" height="${tile.height}" alt="" loading="lazy" decoding="async">` : '';
+  return `<li data-id="${esc(tile.id)}"><a class="collage__tile${tile.thumb ? '' : ' collage__tile--words'}" href="${esc(root + tile.url)}">${image}<span class="collage__words"><span class="collage__kind">${esc(kind)}</span><span class="collage__title">${esc(tile.title)}</span></span></a></li>`;
+}
+
+// Every view of the Collage: { path, title, html }, path relative to collage/ ('' for collage/ itself). arrange is
+// assets/collage.js's, so that the build and the browser order the tiles alike; seed is the house seed.
+export function collageViews({ publication, media, arrange, seed, script }) {
+  const { tiles, sections } = collageModel(publication, media);
+  const order = arrange(seed, tiles.map((t) => t.id));
+  const byId = new Map(tiles.map((t) => [t.id, t]));
+  const arranged = order.map((id) => byId.get(id));
+  const count = (section, material) => tiles.filter((t) => matches(t, section, material)).length;
+  const views = [];
+  for (const section of [null, ...sections.map((s) => s.id)]) for (const material of [null, ...MATERIALS.map((m) => m.id)]) {
+    if (!count(section, material)) continue;
+    const path = pathOf(section, material);
+    const up = '../'.repeat(path.split('/').filter(Boolean).length);
+    const root = `../${up}`;
+    const chip = (s, m, text, current) => {
+      if (current) return `<a class="collage__chip" href="${up + pathOf(s, m) || './'}" aria-current="page">${esc(text)}</a>`;
+      if (!count(s, m)) return `<span class="collage__chip" aria-disabled="true">${esc(text)}</span>`;
+      return `<a class="collage__chip" href="${up + pathOf(s, m) || './'}">${esc(text)}</a>`;
+    };
+    const row = (id, label, chips) => `<div class="collage__by" role="group" aria-labelledby="collage-by-${id}"><span class="collage__label" id="collage-by-${id}">${label}</span>${chips.join('')}</div>`;
+    const shown = arranged.filter((t) => matches(t, section, material));
+    const names = [sections.find((s) => s.id === section)?.label, MATERIALS.find((m) => m.id === material)?.label].filter(Boolean);
+    const html = `<div class="collage" data-pagefind-ignore>
+<nav class="collage__filters" aria-label="Filters">
+${row('section', 'Section', [chip(null, material, 'All', !section), ...sections.map((s) => chip(s.id, material, s.label, s.id === section))])}
+${row('material', 'Material', [chip(section, null, 'All', !material), ...MATERIALS.map((m) => chip(section, m.id, m.label, m.id === material))])}
+</nav>
+<div class="collage__bar">
+<p class="collage__count">${names.length ? `${shown.length} of ${tiles.length} tiles: ${esc(names.join(', '))}` : `All ${tiles.length} tiles`}</p>
+<button class="collage__rearrange" type="button" hidden>Rearrange</button>
+<a class="collage__house" href="./" hidden>House arrangement</a>
+<p class="collage__status visually-hidden" role="status" aria-live="polite"></p>
+</div>
+<ul class="collage__tiles">
+${shown.map((t) => tileHtml(t, root)).join('\n')}
+</ul>
+</div>
+<script src="${esc(root + script)}" defer></script>`;
+    views.push({ path, title: names.length ? `Collage: ${names.join(', ')}` : 'Collage', html, depth: path.split('/').filter(Boolean).length });
+  }
+  return views;
 }
