@@ -1496,6 +1496,203 @@ back; the rest go by email:
    page's authors, with their names as written here; the other two Global Ecologies events' films, dates, speakers,
    descriptions and organisers.
 
+## Plan, not yet confirmed: Thoth
+
+Proposed on 2026-12-14. **Not confirmed, and nothing has been written to Thoth.** It waits for the publisher's
+reading and the answers in `EDITORIAL.md` (Bundle F) and, for some steps, the Thoth team's (below). It works out the
+promise in "Plan: stable links, versions and print companions": book and chapter DOIs registered through Thoth,
+pointing to the latest version, and each release archived.
+
+Mattering Press keeps its metadata in Thoth Open Metadata (<https://thoth.pub>): the publisher
+`17d701c1-307e-4228-83ca-d8e90d7b87a6` with one imprint, Mattering Press (`cb483a78-851f-4936-82d2-8dcd555dcda9`),
+315 works, DOIs under `10.28938`. Thoth sends what it holds on: DOIs to Crossref, ONIX and other records to
+libraries and platforms. *Hear Here* is not in Thoth yet. Everything below about Thoth was read from its source
+(`thoth-pub/thoth`, version 1.19.0 of 11 December 2026) and its public API on 2026-12-14; where it was inferred
+rather than read, it says so.
+
+### What Thoth is like, for this book
+
+- **Every record is public at once.** Thoth has no draft. A work marked `FORTHCOMING` can still be changed or
+  deleted, but it is in the public API and the exports from the moment it is written. Once a work is published
+  (`ACTIVE`, `WITHDRAWN` or `SUPERSEDED`), only Thoth's staff can delete it or make it forthcoming again.
+- **DOIs are registered by themselves.** Mattering Press is on Thoth's automatic Crossref deposit, which runs every
+  hour: a DOI written in Thoth is registered with Crossref within the hour, and every later change to the work is
+  deposited again. The DOI leads to the work's landing page (`landingPage`). Thoth does not make DOIs up: the
+  publisher chooses them (Mattering's are made from ISBNs, `10.28938/9781912729012`). A chapter is deposited with its
+  book only if it has a DOI of its own; none of Mattering's 290 chapters has one yet.
+- **A book in Thoth** is a work (`MONOGRAPH` or `EDITED_BOOK`) with titles, abstracts, languages, contributions
+  (each linking a contributor to the work with a role), publications (one per format: `PAPERBACK`, `PDF`, `EPUB`,
+  `HTML` …), each with locations (where it can be read; one is canonical), and relations. A chapter is a work of its
+  own (`BOOK_CHAPTER`) that the book `HAS_CHILD`. Mattering's *The Value Economy*, forthcoming, already has an `HTML`
+  publication with an ISBN; the 2023 *Ethnographic Case* has one whose canonical location is on
+  processing.matteringpress.org.
+- **Versions in Thoth are editions.** "Thoth supports versions" means one work per edition, each with its own edition
+  number, DOI and ISBNs; the older edition becomes `SUPERSEDED` and the two are linked `REPLACES` / `IS_REPLACED_BY`,
+  which Thoth sends to Crossref as a Crossmark "new edition" (Mattering's imprint has a Crossmark policy). Thoth has
+  no record for a version inside an edition, and its Crossref deposits carry no `hasVersion` / `isVersionOf`
+  relations. Thoth keeps a history of every change, but only for itself; it is not in the API.
+- **The Ethnographic Case, the precedent, is linked wrongly.** Its 2023 second edition is recorded as a *chapter* of
+  the 2017 first (`HAS_CHILD`), not as replacing it, so Thoth cannot make a Crossref deposit for the 2017 edition
+  ("Chapters cannot have Edition numbers"). For Mattering to fix, whatever happens with this book (E30).
+- **Writing** is through Thoth's GraphQL API (`https://api.thoth.pub/graphql`) with a token from Thoth's sign-in
+  service (ZITADEL). A person signs in in Thoth's web app; a script needs a personal access token, which belongs to
+  a service account that only Thoth's staff can create. Rights are per publisher: ordinary editing
+  (`PUBLISHER_USER`), changing a work's status or dates (`WORK_LIFECYCLE`), and uploading files (`CDN_WRITE`, for
+  publishers on the Obelisk package and above).
+- **Reading** needs nothing: the API answers anyone, from a browser too, and `https://export.thoth.pub` gives each
+  work as JSON, BibTeX, CSV, ONIX, MARC or a Crossref deposit (`/specifications/<spec>/work/<workId>`).
+- **A test server**, `https://api.test.thoth.pub` (with `export.test.thoth.pub`), runs the same version with a copy
+  of the data, Mattering Press included, under the same ids. Writing there needs a role granted by Thoth's staff in
+  its own project. Thoth can also run on one's own computer (Docker for its databases and sign-in service, Rust for
+  the API); the README is out of date, the Makefile is right.
+
+### Package, distribution and archiving
+
+- **Mattering Press is on Thoth's free level** (Oasis), the publisher believes (2026-12-14). Thoth's site describes it
+  as the records and their exports. Crossref registration, sending books to platforms, archiving, and hosting files in
+  Thoth (`CDN_WRITE`) belong to the paid levels (Obelisk and above).
+- **Thoth's own data say more.** Its public API lists Mattering Press among the publishers whose books it sends,
+  automatically, to Crossref (every hour), the Internet Archive (daily), Zenodo (monthly), OAPEN and DOAB, Project
+  MUSE, JSTOR, EBSCO, ProQuest Ebook Central, Google Play and BKCI (`publishersByDistributionPlatform`, 2026-12-14;
+  the schedules from `docs/publisher-services/platform-inventory.md` in Thoth's source). These may be older
+  arrangements, from before the levels. Which of them are live, and what they send for a forthcoming work or an
+  `HTML`-only book, is for the Thoth team to say (T3, T4). Until then this plan treats them as live: nothing goes to
+  Thoth with a DOI or a published status.
+- **Archiving a web book is ours to do.** Thoth's archives (the Internet Archive, Zenodo, Figshare, Cambridge
+  University Library) take the files of a publication, a PDF or EPUB, as far as the source shows; an `HTML`
+  publication may hold a file (`.html`, `.htm` or `.zip`), but only on a paid level and only for a work with a DOI.
+  So, as "Plan: stable links, versions and print companions" says: each release is archived by us, as a fixed
+  snapshot (the site package as a ZIP, a web archive file (WARC), the whole-book Markdown and the media masters),
+  deposited with Zenodo as a new version of one record, plus Wayback Machine captures of every page. Zenodo's record
+  goes into Thoth as the `ZENODO` location of the `HTML` publication. If Thoth's own Zenodo deposit is live for
+  Mattering, the two must not make two records of the book (T8). Making the snapshot is a later step, not built.
+
+### Through the API, not by hand
+
+Version 0.1 alone is about a hundred entries in Thoth's forms: the book, 15 chapters, 18 people new to Thoth, 33
+contributions, a publication, two locations, 15 relations. Each later version adds a location, and new or changed
+chapters and credits. Typed by hand, the credits in Thoth would drift from the credits on the pages. So the book's
+data go to Thoth from the repository, by a script, as every other view of the book is made from it.
+
+The script is `everytrick/scripts/thoth.mjs` (everytrickinthebook 1.36.1). It writes nothing to Thoth unless told to:
+
+- `npm run thoth -- 0.1` reads version 0.1's `publication.json` and `page.json` files (from `_site/v0.1/`, or from the
+  public site), `versions.json` and `thoth.json`, and writes the plan to `_thoth/v0.1/` (not in Git): `plan.json`,
+  `mutations.graphql` (every mutation with its variables, in order, readable as a checklist) and `undo.graphql`
+  (deleting what the plan creates, while it is still forthcoming). It checks the plan against Thoth's rules first
+  and lists what has to be settled.
+- `--check` asks Thoth's public API, reading only, whether the book's DOI is taken and whether its people are already
+  in Thoth.
+- `--run --endpoint <url>`, with a token in `THOTH_TOKEN`, runs the plan against that API, step by step, and writes
+  the ids it created, and how to delete them, to `_thoth/v0.1/created.json` after each step. There is no default
+  address; Thoth's production API is refused without `--production` as well; a published status, or a plan with
+  DOIs, is refused until settled.
+
+If no token can be had, the same `mutations.graphql` is the list for typing the records into Thoth's web app: the
+design does not wait for Thoth's answer.
+
+`thoth.json`, at the root of the repository, holds what Thoth needs that the book's data do not: the imprint, the
+work's type, status, edition, DOI, landing page, licence, copyright holder and place, the abstracts, the language,
+the publication's type and ISBN, how the pages' roles map onto Thoth's, which pages are chapters, their DOIs, and the
+ids or ORCIDs of people already in Thoth. Its values now are the defaults of Bundle F.
+
+### From the book's data to Thoth's
+
+| everytrick | Thoth |
+|---|---|
+| the book (`publication.json`) | a work, `MONOGRAPH` (E24), edition 1, imprint Mattering Press, `reference` `hearhere` |
+| `title` `Hear Here: Spatial Practices` | a title, `Hear Here` with the subtitle `Spatial Practices`, locale `EN`, plain text |
+| `authors` (`PUBLICATION` in `build.mjs`) | a contributor for each, and a contribution `AUTHOR`, main |
+| `language` `en` | a language, `ENG`, original |
+| the home page's opening | the long abstract, in `thoth.json`; a short one (under 350 characters) to write (E29) |
+| `FRAME.licence` | `license`, `https://creativecommons.org/licenses/by/4.0/` (E21) |
+| the site, `siteUrl` | the work's `landingPage`, where the DOI leads (E26), and the canonical location of an `HTML` publication (`PUBLISHER_WEBSITE`, landing page and full text) |
+| a frozen version (`versions.json`, `publication.json`'s `url`) | a further location of the `HTML` publication, `OTHER`, not canonical, at `/v<id>/`; `OTHER` is the only platform that may repeat. Its `date` is the work's `publicationDate` |
+| a page of the body with an author and numbered paragraphs (`readingOrder`, `part` `body`) | a chapter: a `BOOK_CHAPTER` work, `reference` `hearhere:<page id>`, its title, its `landingPage` the page in the latest text, the book's licence and date; the book `HAS_CHILD` it, in reading order (Thoth adds `IS_CHILD_OF`). Fifteen pages in version 0.1; not the home page, Events, Conversations or the back matter (E23) |
+| a page's `credits` | contributions to its chapter: `author` as `AUTHOR` (main), `interviewer` as `CONTRIBUTIONS_BY`; `producer` and `transcript-editor` are not sent, for Thoth has no such roles (E25, T7). Names as `{ given, family }` become first, last and full name |
+| a person named on several pages | one contributor, matched by "Family, Given", or by the id or ORCID in `thoth.json` |
+| `credit_list`, media credits, references, items | not sent now. Thoth can take references (`createReference`) and additional resources (audio, video, images); later, if wanted |
+| a chapter's DOI | in `thoth.json`, chosen by the publisher (E26): one by one in `dois`, or by a pattern such as `{book}.{page}` (`10.28938/….walk`) |
+
+Thoth keeps things this book does not: ISBNs, prices, subjects (Thema, BIC, keywords), funding, series, the press's
+own notes. Those are the press's, entered in Thoth, and the script never touches them.
+
+### Which way the data go
+
+- **To Thoth, from the repository:** the book, its chapters, titles, credits, licence, its locations. The repository
+  is the source, as for everything else; a change to a credit is made on a page and reaches Thoth with the next
+  version. Updating records already in Thoth (a renamed chapter, a new credit) needs the script to read what is
+  there first, by `reference`, and change only what differs; that is the next step after the first record, not built
+  yet.
+- **DOIs stay in the repository too.** The publisher chooses them, so they are known before Thoth has them;
+  `thoth.json` holds them. The build will show a DOI only once it is registered: `--check` asks Thoth (and
+  `doi.org`) and the answer is recorded in the repository, so a build never depends on Thoth being up and a frozen
+  version always builds the same. Then the page's note shows the chapter's DOI, as a plain link ("A DOI joins it ...
+  once Thoth registers one", "Plan: copying citations"), How to cite and the citations add it, and `page.json` and
+  `publication.json` get `doi` (a new contract version). Not built yet.
+- **From Thoth, nothing else.** Thoth's exports are for others (libraries, platforms, Crossref). The book could link
+  to them (its BibTeX or ONIX at export.thoth.pub) from Licence and versions.
+
+### Versions, DOIs and editions
+
+- **One work, one DOI, for the book; one for each chapter; all leading to the latest text.** Version 0.1, 0.9, 1.0
+  and the versions after are one edition in Thoth, each a location of its `HTML` publication. A DOI resolves to the
+  latest text (`https://hearhere.matteringpress.org/`, and each chapter's page there), whose notice and version list
+  lead to every frozen version, and every frozen version leads to the newest. Crossref allows a DOI's address to be
+  changed later (the deposit is made again), so this can change.
+- **A new edition is a new work.** When the book changes so much that it is another book (the publisher decides;
+  proposed: a new first number, version 2.0), it becomes a new work in Thoth, edition 2, with new DOIs, `REPLACES`
+  the first, which becomes `SUPERSEDED`; Crossmark tells readers of the first. Its chapters are new works too.
+- **A DOI for each version, if wanted, comes from the archive, not from Thoth.** Crossref's guidance is a new DOI for
+  a significant change. Zenodo gives every deposit a DOI and a "concept" DOI for all its versions; depositing each
+  release's snapshot there (below) gives each frozen version a citable, permanent DOI, which the version's location
+  in Thoth and its notice can name. Thoth would carry only the concept record (`ZENODO`, one per publication).
+- **Before version 1.0** the book is under review. Proposed: the work stays `FORTHCOMING`, without DOIs, until version
+  1.0, and the publisher makes it `ACTIVE` then, in Thoth's web app (E27).
+
+### A safe test
+
+In order; each step needs the one before it, and every step that writes needs the publisher's go.
+
+1. **Done, writing nothing (2026-12-14).** The plan for version 0.1 (103 mutations), read from the public site; every
+   mutation and its variables checked against Thoth's schema, read from its public API, with no errors; the script
+   run against a stand-in server on this computer, which answers like Thoth, to check the order, the ids and the undo
+   list; and `--check` against Thoth's public API (the imprint is there; nobody from the book is in Thoth yet, but
+   Julien McHardy is, from another press's book).
+2. **Settle Bundle F** with the publisher, and ask the Thoth team the questions below.
+3. **Thoth's test server**, once Thoth's staff have given a token there: run the plan with `--endpoint
+   https://api.test.thoth.pub/graphql`, `FORTHCOMING` and without DOIs; read the records back in the test web app and
+   in `export.test.thoth.pub` (ONIX, the Crossref deposit, BibTeX), then delete them with `created.json`.
+   Alternatively, or first, Thoth on this computer with Docker, which needs nobody.
+4. **Thoth itself**, with the publisher's go: the same, `--production`, `FORTHCOMING`, without DOIs, so that Crossref
+   is not touched. The record is public from then on and goes out in exports, and perhaps to the services Thoth
+   sends Mattering's books to (T3); while forthcoming it can still be changed or deleted.
+5. **DOIs**, when the publisher has chosen them: add them to `thoth.json`, update the records; Crossref has them
+   within the hour.
+6. **Published**: the publisher makes the work and its chapters `ACTIVE` in Thoth's web app, at version 1.0.
+
+### Questions for the Thoth team
+
+To send together (the publisher, who knows them). Nothing above waits for the answers, except writing.
+
+| | Question | Why | Until answered |
+|---|---|---|---|
+| T1 | Can Mattering Press have a service account and personal access token for scripts, limited to Mattering Press, with `PUBLISHER_USER` (and later `WORK_LIFECYCLE`)? How long does a token last? | Writing by script | The plan is the checklist for the web app |
+| T2 | Can we test on `api.test.thoth.pub` with a token there? Does the test server send anything on (Crossref, platforms, archives)? Is its data reset? | The test in step 3 | Thoth on our own computer |
+| T3 | Is a `FORTHCOMING` work without a DOI sent anywhere: to Crossref, the Internet Archive, Zenodo or the platforms? Does the Crossref deposit include chapters with DOIs of an `HTML`-only book? | Whether a test record leaves Thoth | No DOIs, forthcoming, in any test |
+| T4 | We believe Mattering Press is on the free level, yet the API lists it for automatic distribution to Crossref, the Internet Archive, Zenodo, OAPEN, DOAB, MUSE, JSTOR, EBSCO, ProQuest, Google Play and BKCI. Which of these are live for us, and what would each do with this book's records? | What a record in Thoth sets going | All treated as live |
+| T5 | Is an `HTML` publication without an ISBN fine, for exports and distribution? Do OAPEN, DOAB and the others take an `HTML`-only book? | Distribution | No ISBN |
+| T6 | Frozen versions as `OTHER` locations of one `HTML` publication: fine, or better as something else? Would Thoth consider a label on a location, or Crossref relations (`hasVersion`) for versions? | Versions | `OTHER` locations |
+| T7 | Roles for interviewer, producer and transcript editor (ONIX has some)? | Credits of the podcasts | Interviewer as "contributions by" |
+| T8 | Can Thoth archive a web book (its pages as a ZIP, or a web archive, WARC), and on which level? If Thoth deposits Mattering's books with Zenodo, how do we keep it from making a second record beside ours? | Archiving | Zenodo by us |
+| T9 | About a hundred mutations in a row: any limit to keep to? | Writing by script | One at a time |
+| T10 | The Ethnographic Case: should its second edition `REPLACE` the first (now linked as a chapter), and is that ours to change? | Mattering's records | As it is |
+
+### What this does not change
+
+The site, its pages, their data and the frozen versions are as before: the script only reads them. The version
+stamp, paragraph numbers and citations are unchanged until DOIs are registered.
+
 ## Plan, not yet confirmed: several routes through a book
 
 Discussed with the publisher on 2026-11-21. **Not confirmed and not built.** It waits until the materials that go into the new chapters are known; review it then, settle the open questions below, and only then mark it agreed.

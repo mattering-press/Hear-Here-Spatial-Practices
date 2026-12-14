@@ -2,3 +2,4 @@
 .venv/
 _site/
 everytrick/node_modules/
+_thoth/

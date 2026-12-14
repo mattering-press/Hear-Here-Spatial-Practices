@@ -1,6 +1,6 @@
 {
   "name": "everytrickinthebook",
-  "version": "1.36.0",
+  "version": "1.36.1",
   "license": "AGPL-3.0-or-later",
   "private": true,
   "type": "module",
@@ -13,7 +13,8 @@
     "fetch-zine": "node scripts/fetch-zine.mjs",
     "number-media": "node scripts/number-media.mjs",
     "serve": "node serve.mjs",
-    "test:csl": "node csl/test/run.mjs"
+    "test:csl": "node csl/test/run.mjs",
+    "thoth": "node scripts/thoth.mjs"
   },
   "engines": {
     "node": ">=20.11"
