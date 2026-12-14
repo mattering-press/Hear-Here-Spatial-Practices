@@ -80,6 +80,25 @@ not indexed; see "Plan: Collage beta" in `DEVELOPMENT.md`).
 | E18 | Themed routes in the Collage, like the first prototype's Rock, Glass Chapel, Live and Dye Garden and Archive: whether to offer them, which themes, and which pages and items belong to each (it may be the same answer as E14, for the publisher) | The Collage, on previews ("Plan: Collage beta" in `DEVELOPMENT.md`) | Filters by the book's sections only |
 | E19 | Her response to the Collage: what is missing, what should not be there, which pictures or titles do not work as tiles | The Collage preview above | As built |
 
+## Bundle F: the book in Thoth
+
+For the publisher (Mattering Press). Drafted 14 December 2026, with "Plan, not yet confirmed: Thoth" in
+`DEVELOPMENT.md`, which explains each question; not yet sent. Nothing is written to Thoth until E22 is answered. The
+defaults are in `thoth.json`.
+
+| | Question | Where | Default until answered |
+|---|---|---|---|
+| E21 | The licence: the book says CC BY 4.0 (footer, colophon, `LICENSE.md`); every other Mattering Press work in Thoth that has a licence is CC BY-NC-SA 4.0. Which is right for *Hear Here*? | `FRAME.licence` in `everytrick/build.mjs`, `thoth.json` | CC BY 4.0, as the site says |
+| E22 | A first record in Thoth: go ahead, first on Thoth's test server, then in Thoth itself, forthcoming and without DOIs? (A record in Thoth is public at once and sent on.) | "A safe test" in the plan | Nothing written |
+| E23 | Which pages are chapters, each with its own record and later its own DOI: the fifteen with an author and numbered paragraphs (Introduction, Podcasts, the eight podcasts, the three events, Experimental index, Absence/Presence), not Events, Conversations or the home page? (The same as open question 3 of the routes plan.) | `thoth.json`, `chapters` | Those fifteen |
+| E24 | The book's type in Thoth: a monograph by Nirmal Puwar with chapters by others (as it is cited), or an edited book (as Boxes)? | `thoth.json`, `work.workType` | Monograph |
+| E25 | Thoth has no role for an interviewer, a producer or a transcript editor. Name Nirmal Puwar on the podcasts as "contributions by", and leave Duncan Whitley and Phavine Phung out of Thoth, until Thoth has such roles? | `thoth.json`, `roles` | As proposed |
+| E26 | DOIs: when (proposed: at version 1.0), their form (the book's from an ISBN, as Mattering's others; the chapters' its DOI and the page's name, `….walk`), and where they lead: the book's site, the latest text, rather than the catalogue page as for the other books | `thoth.json`, `work.doi`, `work.landingPage`, `chapters` | No DOIs; the site |
+| E27 | The record's status before version 1.0: forthcoming until 1.0, or published since version 0.1 (20 November 2026)? | `thoth.json`, `work.workStatus` | Forthcoming |
+| E28 | An ISBN for the web edition, as *The Value Economy*'s `HTML` publication has? | `thoth.json`, `publication.isbn` | None |
+| E29 | A short description (under 350 characters) and subjects or keywords for Thoth; the long one is the home page's opening | `thoth.json`, `abstracts` | The long one only |
+| E30 | In Thoth, *The Ethnographic Case*'s 2023 second edition is recorded as a chapter of the 2017 first, which stops Thoth from depositing the first with Crossref. Fix it (the second edition replacing the first)? Not about this book, found on the way | Thoth, Mattering's records | As it is |
+
 ## Settled
 
 Answered questions, newest first, with the answer and its date.

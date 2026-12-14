@@ -1,0 +1,41 @@
+{
+  "$comment": "What Thoth needs about this book that the book's own data (publication.json, page.json, versions.json) does not hold. Read by everytrick/scripts/thoth.mjs, which turns a frozen version into the GraphQL mutations that would record it in Thoth, and by nobody else. See 'Plan, not yet confirmed: Thoth' in DEVELOPMENT.md. Nothing here is sent anywhere until the publisher says so; null means not known yet.",
+  "imprintId": "cb483a78-851f-4936-82d2-8dcd555dcda9",
+  "work": {
+    "workType": "MONOGRAPH",
+    "workStatus": "FORTHCOMING",
+    "edition": 1,
+    "reference": "hearhere",
+    "doi": null,
+    "landingPage": "https://hearhere.matteringpress.org/",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "copyrightHolder": "the authors",
+    "place": "Manchester, UK"
+  },
+  "abstracts": {
+    "SHORT": null,
+    "LONG": "Material archives operate as spinning tops for innovating collaborative future spatial practices; incubating what else could be imagined in the space of Coventry Cathedral, an internationally recognised post-war brutalist modernist infrastructure. Hear Here: Spatial Practices is published by Mattering Press as a book of site-specific global planetary possibilities, convened by Nirmal Puwar."
+  },
+  "languageCode": "ENG",
+  "localeCode": "EN",
+  "publication": {
+    "type": "HTML",
+    "isbn": null
+  },
+  "roles": {
+    "author": "AUTHOR",
+    "interviewer": "CONTRIBUTIONS_BY",
+    "producer": null,
+    "transcript-editor": null
+  },
+  "chapters": {
+    "$comment": "Which pages become chapters (BOOK_CHAPTER works): by default every page of the body, not the home page, that names an author and has numbered paragraphs. include and exclude list page ids (essays/walk.md) to add or leave out. A chapter's DOI is its entry in dois, by page id, or else doiPattern filled in once the book has a DOI: {book} is the book's DOI, {page} the page's file name without essays/ and .md (\"{book}.{page}\" gives https://doi.org/10.28938/….walk). A DOI, once registered, never changes: record it in dois.",
+    "include": [],
+    "exclude": [],
+    "doiPattern": null,
+    "dois": {}
+  },
+  "contributors": {
+    "$comment": "People already in Thoth, or with an ORCID: \"Family, Given\": { \"contributorId\": \"…\", \"orcid\": \"https://orcid.org/…\" }. Everyone else is created as a new contributor."
+  }
+}

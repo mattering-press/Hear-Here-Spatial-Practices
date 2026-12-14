@@ -12,6 +12,16 @@ takes on the current design.
 The middle number goes up when something readers see or use changes, the last one for fixes that change nothing a
 reader sees. How to add a version: ‘Versions of the book and of everytrick’ in `DEVELOPMENT.md`.
 
+## 1.36.1
+
+14 December 2026. A plan for recording the book in Thoth Open Metadata, which changes nothing readers see.
+
+- `npm run thoth -- <version>` turns a frozen version into the records Thoth would need: the book, its chapters,
+  their titles and credits, and where to read the book and the version. It writes them to `_thoth/` as a list to
+  read, with how to undo them, and checks them against Thoth's rules. It writes nothing to Thoth unless it is told
+  to, with an address and a token; only the publisher decides that. `thoth.json` holds what Thoth needs that the
+  book's data do not. See "Plan, not yet confirmed: Thoth" in `DEVELOPMENT.md`.
+
 ## 1.36.0
 
 30 November 2026. Films show a still, and start playing when opened from the Collage (the publisher, 2026-11-30).
